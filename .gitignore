@@ -8,7 +8,7 @@
 !topo
 !topo/*
 #all files in code
-!code/
+!code
 !code/ns-allinone-3.29
 !code/ns-allinone-3.29/ns-3.29
 !code/ns-allinone-3.29/ns-3.29/src
