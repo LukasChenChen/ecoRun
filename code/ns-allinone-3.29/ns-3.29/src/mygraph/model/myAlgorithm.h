@@ -16,6 +16,8 @@ public:
 
   bool loadConfig(std::string filename);
 
+  void readEnergyPrice();
+
   void loadTopo();
 
   void loadRequest();
@@ -110,6 +112,8 @@ public:
   int m_total_req_num;
 
   int m_served_req_num;
+
+  std::vector<float> m_energy_price;
 
 
 };//END class myAlgorithm

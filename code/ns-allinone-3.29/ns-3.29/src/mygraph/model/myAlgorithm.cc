@@ -43,7 +43,7 @@ namespace ns3 {
 
     // int inter_latency, intra_latency, inter_bw, intra_bw, domain_num, processing_cap;
 
-    std::string TopoName, RequestFile;
+    std::string TopoName, RequestFile, enrgyPriceFile;
     float CommCostPara, MemCap, Beta, ReduFactor, Alpha, cpuFreq;
     int NodeNum, SlotNum;
 
@@ -113,6 +113,11 @@ namespace ns3 {
             {
                 cpuFreq = stof(line.substr(pos+1));
                 // std::cout<< "cpuFreq " << cpuFreq << std::endl;
+            }
+            else if (tmp_key == "enrgyPriceFile")
+            {
+                enrgyPriceFile = line.substr(pos+1);
+                // std::cout<< "cpuFreq " << cpuFreq << std::endl;
                 break;
             }
            
@@ -142,9 +147,51 @@ namespace ns3 {
     m_cfg.ReduFactor =ReduFactor;
     m_cfg.Alpha =Alpha;
     m_cfg.cpuFreq =cpuFreq;
+    m_cfg.enrgyPriceFile = enrgyPriceFile;
     
     
     return true;
+
+}
+
+//read the energy price from the .csv file
+void MyAlgorithm::readEnergyPrice(){
+
+    NS_LOG_INFO("-----read energy price-----");
+
+    std::string line;
+    std::ifstream myfile (m_cfg.enrgyPriceFile);
+
+    int rowNUm = 0;
+    
+    if (myfile.is_open()) {
+
+         while (getline (myfile, line)) {
+
+            
+            //skip first row, it is the title
+            if(rowNUm == 0){
+                rowNUm++;
+                continue;
+            }
+
+            std::string price_s = line;
+
+            std::vector<std::string> split_price_v;
+
+            boost::split(split_price_v, price_s, boost::is_any_of(","), boost::token_compress_on);
+
+            for (std::vector<std::string>::iterator it = split_price_v.begin(); it  != split_price_v.end(); it++)
+            {
+
+                m_energy_price.push_back(stof(*it));
+
+                std::cout<< "m_energy_price push back " << stof(*it) << std::endl;
+            }
+
+        }
+
+    }
 
 }
 
@@ -200,20 +247,24 @@ void MyAlgorithm::loadTopo(){
 
                 int i = count;
              
-                if(i == 2)
+                if(i == 1)
                 {
-                    LATITUDE_S = *it;
 
-                    NS_LOG_LOGIC(" LATITUDE_S " << LATITUDE_S);
-                    
-                }else if(i == 3)
-                {
                     LONGITUDE_S = *it;
 
                     NS_LOG_LOGIC("LONGITUDE_S " << LONGITUDE_S);
                     
+                }else if(i == 2)
+                {
+                    LATITUDE_S = *it;
+
+                    NS_LOG_LOGIC(" LATITUDE_S " << LATITUDE_S);
+
+                    break;
+                    
                 }
-                count ++;
+
+                count++;
             }
 
             float latitude = stof(LATITUDE_S); 
@@ -836,6 +887,7 @@ float MyAlgorithm::getProb(int nodeID, int funcType){
 
 
 // get the contaner type to be evicted
+//not used 
 int MyAlgorithm::getEvictedContainer(int nodeID, int reqFuncType){
     NS_LOG_FUNCTION(this);
     //get all the probabilities, roll a number to decide
@@ -1272,6 +1324,9 @@ void MyAlgorithm::scheduleRequests(float beta_input, float reduFactor_input, boo
     print_parameter(m_cfg);
 
     loadTopo();
+
+    readEnergyPrice();
+
     init();
     initFuncMap();
     readRequests();

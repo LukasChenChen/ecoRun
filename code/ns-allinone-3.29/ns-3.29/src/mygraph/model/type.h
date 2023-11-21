@@ -129,12 +129,14 @@ struct PhyNode{
     }
 };
 
+//function, i.e., container
 struct Function{
     int     name; //name is a number, request will be associated with this. request-> function->phynode
     int     type;
     int     port;
     float   size;
-    float   coldStartTime;
+    float   coldStartTime; //no use 
+    float   switchingCost;
     float   processingTime;
     
     float   clock =0;
@@ -143,16 +145,16 @@ struct Function{
     int     lifeTime;
     int     lastUseTime = 0; // the function last time being used.
 
-    // void activePriority(float m_clock, FunctionFreq &m_functionfreq){
-    //     int freq = m_functionfreq.get(type);
-    //     clock = m_clock;
-    //     priority = clock + ((float)freq + coldStartTime)/(size/1000);
-    // }
+    void activePriority(float m_clock, FunctionFreq &m_functionfreq){
+        int freq = m_functionfreq.get(type);
+        clock = m_clock; // unuse
+        priority = ((float)freq + switchingCost)/(size/1000);
+    }
 
-    // void cachePriority(FunctionFreq m_functionfreq){
-    //     int freq = m_functionfreq.get(type);
-    //     priority = clock + ((float)freq + coldStartTime)/(size/1000);
-    // }
+    void cachePriority(FunctionFreq m_functionfreq){
+        int freq = m_functionfreq.get(type);
+        priority =  ((float)freq + switchingCost)/(size/1000);
+    }
 
     void minusLife(){
         lifeTime = lifeTime - 1;
@@ -216,6 +218,7 @@ struct ServerlessConfig {
     float       ReduFactor;
     float       Alpha;  // alpha parameter for running cost.
     float       cpuFreq;
+    std::string enrgyPriceFile;
 };
 
 struct Location{
@@ -771,7 +774,8 @@ struct ActiveFunctions {
     void add(Function f, int phynodeID, FunctionFreq &m_functionfreq, int m_clock){
 
         auto it = m.find(phynodeID);
-
+        
+        //add frequency
         m_functionfreq.add(f.type);
         
         
@@ -811,6 +815,18 @@ struct ProbPairVec{
 
     void push_back(ProbPair pp){
         probPair_v.push_back(pp);
+    }
+};
+
+struct energyPrice{
+    std::vector<float> price_v;
+    //check if the length is
+    bool check(){
+        if (price_v.size() == 12){
+            return true;
+        }else{
+            return false;
+        }
     }
 };
 

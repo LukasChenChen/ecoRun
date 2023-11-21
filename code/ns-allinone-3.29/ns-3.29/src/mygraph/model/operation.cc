@@ -182,6 +182,7 @@ void print_parameter(ns3::ServerlessConfig cfg){
 
    std::cout << "Alpha " << cfg.Alpha << std::endl;
    std::cout << "cpuFreq " << cfg.cpuFreq << std::endl;
+   std::cout << "enrgyPriceFile " << cfg.enrgyPriceFile << std::endl;
 
 
 
