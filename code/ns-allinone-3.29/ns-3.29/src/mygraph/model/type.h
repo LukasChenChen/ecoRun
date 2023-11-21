@@ -777,7 +777,8 @@ struct ActiveFunctions {
         
         //add frequency
         m_functionfreq.add(f.type);
-        
+
+        f.activePriority(m_clock, m_functionfreq);
         
         //add to the function
         if (it == m.end()){

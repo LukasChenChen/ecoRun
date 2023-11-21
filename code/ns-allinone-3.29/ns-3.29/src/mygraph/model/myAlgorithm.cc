@@ -617,11 +617,11 @@ void MyAlgorithm::placeToNeighbour(Request &r, Function function, int index, int
 
     // m_topo.addFreq(phyNodeID, function.type);
 
-    m_topo.addFreqAll(function.type);
+    // m_topo.addFreqAll(function.type);
 
     // m_topo.setRecency(phyNodeID, function.type, (float)r.arriveTime );
 
-    m_topo.setRecencyAll( function.type, (float)r.arriveTime );
+    // m_topo.setRecencyAll( function.type, (float)r.arriveTime );
 
     //remove from cacheMap
     m_cm.remove(phyNodeID, index, m_functionfreq);
@@ -685,51 +685,52 @@ void MyAlgorithm::createToCurrent(Request &r){
         while (count < 1000) {
             count++;
             //get a container to be evicted
-            int funcType = getEvictedContainer(r.ingress.id, r.function.type);
+            
 
-            // int funcType = getTopProbContainer(r.ingress.id, r.function.type);
-            //if same type, do not create
-            if(funcType == r.function.type || funcType == 0){
-                
-                return;
-            }
+            float p2 = m_cm.getLowestPriority(r.ingress.id);
 
-            succFlag = m_cm.deleteProb(r.ingress.id, funcType, m_topo);
+            
+            if (p2 < r.function.priority){
 
-            int functionSize = getContainerSize(funcType);
+                succFlag = m_cm.deleteLowestPriority(r.ingress.id, f, m_functionfreq);
 
-            if(succFlag == true){
+            
+                if(succFlag == true){
 
-                m_topo.update("add", r.ingress.id, functionSize);
-            }
+                    m_topo.update("add", r.ingress.id, f.size);
+                }
             
             //keep check the memory, if sufficient
-            if (r.function.size <= m_topo.get(r.ingress.id).mem){
+                if (r.function.size <= m_topo.get(r.ingress.id).mem){
 
               
                 
-                r.function.phyNode = r.ingress;
+                    r.function.phyNode = r.ingress;
 
-                m_afs.add(r.function, r.ingress.id, m_functionfreq, m_clock);
+                    m_afs.add(r.function, r.ingress.id, m_functionfreq, m_clock);
 
                 // m_topo.addFreq(r.ingress.id, r.function.type);
 
-                m_topo.addFreqAll(r.function.type);
+                // m_topo.addFreqAll(r.function.type);
 
                 // m_topo.setRecency(r.ingress.id, r.function.type, (float)r.arriveTime );
 
-                m_topo.setRecencyAll(r.function.type, (float)r.arriveTime );
+                // m_topo.setRecencyAll(r.function.type, (float)r.arriveTime );
 
-                m_topo.update("minus", r.ingress.id, r.function.size);
+                    m_topo.update("minus", r.ingress.id, r.function.size);
 
-                r.update(r.function, r.ingress, true);
+                    r.update(r.function, r.ingress, true);
+
+                    return;
+
+                }
+            //no space to delete
+                if (succFlag == false){
 
                 return;
-
+                }
             }
-            //no space to delete
-            if (succFlag == false){
-
+            else{
                 return;
             }
            
@@ -743,14 +744,6 @@ void MyAlgorithm::createToCurrent(Request &r){
         r.function.phyNode = r.ingress;
         
         m_afs.add(r.function, r.ingress.id, m_functionfreq, m_clock);
-
-        // m_topo.addFreq(r.ingress.id, r.function.type);
-
-        m_topo.addFreqAll(r.function.type);
-
-        // m_topo.setRecency(r.ingress.id, r.function.type, (float)r.arriveTime );
-
-        m_topo.setRecencyAll(r.function.type, (float)r.arriveTime );
 
         m_topo.update("minus", r.ingress.id, r.function.size);
 
@@ -766,14 +759,6 @@ void MyAlgorithm::placeToCurrent(Request &r, Function f, int index){
     // f.activePriority(m_clock, m_functionfreq);
 
     m_afs.add(f, r.ingress.id, m_functionfreq, m_clock);
-
-    // m_topo.addFreq(r.ingress.id, f.type);
-
-    m_topo.addFreqAll(f.type);
-
-    // m_topo.setRecency(r.ingress.id, f.type, (float)r.arriveTime );
-
-    m_topo.setRecencyAll( f.type, (float)r.arriveTime );
 
     m_cm.remove(r.ingress.id, index, m_functionfreq);
 
