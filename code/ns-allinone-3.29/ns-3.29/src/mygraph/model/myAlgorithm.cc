@@ -184,7 +184,7 @@ void MyAlgorithm::readEnergyPrice(){
             for (std::vector<std::string>::iterator it = split_price_v.begin(); it  != split_price_v.end(); it++)
             {
 
-                m_energy_price.push_back(stof(*it));
+                m_energy_price.add(stof(*it));
 
                 std::cout<< "m_energy_price push back " << stof(*it) << std::endl;
             }
@@ -197,16 +197,16 @@ void MyAlgorithm::readEnergyPrice(){
 
 void MyAlgorithm::initFuncMap(){
    
-    FunctionInfo fi = {35, 5.31, 55};
+    FunctionInfo fi = {35, 5.31, 55,1, 16};
     m_funcInfoMap.add(1,fi);
 
-    fi = {63, 5.33, 158};
+    fi = {63, 5.33, 158,1, 18};
     m_funcInfoMap.add(2,fi);
 
-    fi = {20, 5.34, 332};
+    fi = {20, 5.34, 332, 1, 16};
     m_funcInfoMap.add(3,fi);
 
-    fi = {2076, 4.89, 92};
+    fi = {2076, 4.89, 92, 15};
     m_funcInfoMap.add(4,fi);
 }
   
@@ -654,7 +654,6 @@ bool MyAlgorithm::deployToNeighbour(DistSlice ds, Request &r){
 
         if(ds.vec[j].distance * m_cfg.CommCostPara < instanCost){
 
-
             int index = -1;
 
             Function f = getIdleFunction(ds.vec[j].phyNodeID, r.function.type, index);
@@ -1043,40 +1042,31 @@ float MyAlgorithm::getCPU(int phyNodeID){
 }
 //get the instantion cost of a function
 float MyAlgorithm::getInstanCost(int phyNodeID, int funcType){
-    float cpuFreq = getCPU(phyNodeID);
 
-    int size = getContainerSize(funcType);
-
-    float instanCost = (float)size/cpuFreq;
-
-    if(cpuFreq == 0){
-        return 0;
-    }
-
-    if(instanCost == 0){
-        NS_LOG_INFO("instan cost is 0");
-    }
-
-    return instanCost;
+    return m_funcInfoMap.getSwitchingCost(funcType);
 }
+
+float MyAlgorithm::getEnergyPrice(int timeSlot){
+    int index = timeSlot % 24;
+
+    return m_energy_price.get(timeSlot);
+}
+
+float MyAlgorithm::getPower(int funcType){
+
+    return m_funcInfoMap.getPower(funcType);
+
+}
+
 //get the running cost
-float MyAlgorithm::getRunCost(int phyNodeID, int funcType){
-    float cpuFreq = getCPU(phyNodeID);
+float MyAlgorithm::getRunCost(int funcType, int timeSlot){
 
-    int size = getContainerSize(funcType);
+    float price = getEnergyPrice(timeSlot);
 
-    float runCost = (float)size*cpuFreq*m_cfg.Alpha;
-    
-    if(size == 0){
-        NS_LOG_INFO("run cost size is 0");
-    }
-    else if(cpuFreq == 0){
-        NS_LOG_INFO("run cost cpuFreq is 0");
-    }
-    else if(m_cfg.Alpha == 0){
-        NS_LOG_INFO("run cost Alpha is 0");
-    }
-    return runCost;
+    float power = getPower(funcType);
+
+    return price*power;
+
 }
 
 void MyAlgorithm::printResult(std::string filename, bool verbose){

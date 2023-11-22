@@ -138,6 +138,7 @@ struct Function{
     float   coldStartTime; //no use 
     float   switchingCost;
     float   processingTime;
+    float   power;
     
     float   clock =0;
     float   priority = 0;
@@ -175,6 +176,8 @@ struct FunctionInfo{
     float coldStartTime; //s
     int   size ; //MB
     int lifeTime; //minute
+    float switchingCost;
+    float power;
 };
 
 struct FunctionInfoMap{
@@ -201,6 +204,27 @@ struct FunctionInfoMap{
         }else{
             auto fi = funcMap[funcType];
             return fi.size;
+        }
+
+    }
+
+    float getSwitchingCost(int funcType){
+
+        if(funcMap.find(funcType) == funcMap.end()){
+            return 0;
+        }else{
+            auto fi = funcMap[funcType];
+            return fi.switchingCost;
+        }
+    }
+
+    float getPower(int funcType){
+
+        if(funcMap.find(funcType) == funcMap.end()){
+            return 0;
+        }else{
+            auto fi = funcMap[funcType];
+            return fi.power;
         }
 
     }
@@ -819,7 +843,7 @@ struct ProbPairVec{
     }
 };
 
-struct energyPrice{
+struct EnergyPrice{
     std::vector<float> price_v;
     //check if the length is
     bool check(){
@@ -828,6 +852,17 @@ struct energyPrice{
         }else{
             return false;
         }
+    }
+    //index means hour 0 to 24
+    float get(int index){
+
+        return price_v[index];
+
+    }
+
+    void add(float price){
+        price_v.push_back(price);
+
     }
 };
 
