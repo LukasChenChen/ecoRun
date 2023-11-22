@@ -53,7 +53,7 @@ main (int argc, char *argv[])
    LogComponentEnable ("MyAlgorithm", LOG_LEVEL_INFO);
    LogComponentEnable ("Zipf", LOG_LEVEL_INFO);
 
-   int slotNum = 30;//how many slot we want
+   int slotNum = 72;//how many slot we want
    
 
    MyAlgorithm ma;
