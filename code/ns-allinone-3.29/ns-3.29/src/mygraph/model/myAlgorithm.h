@@ -119,6 +119,8 @@ public:
 
   EnergyPrice m_energy_price;
 
+  int m_r_num_created; //log the number of requests being created
+
 
 };//END class myAlgorithm
 

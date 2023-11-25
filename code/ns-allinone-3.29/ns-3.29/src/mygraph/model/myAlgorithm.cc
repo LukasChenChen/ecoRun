@@ -451,6 +451,8 @@ void MyAlgorithm::createRequestInSlot(int timeSlot, int funcType, ReqOnNodes ron
 
             m_request_map.add(timeSlot, r);
         }
+
+        m_r_num_created += rNum;
     }
 
 }
@@ -467,6 +469,8 @@ void MyAlgorithm::createRequests(){
             createRequestInSlot(i+1, funcType, ront.numVector[i]);
         }
     }
+
+    NS_LOG_DEBUG("create " << m_r_num_created << " requests in total");
 
 }
 
@@ -519,11 +523,15 @@ void MyAlgorithm::readRequests(){
             int count = 1;
 
 
-            ReqOnNodes ron;
+            ReqOnNodes ron;//request on node
 
             //get the number of each nodes
             for (std::vector<std::string>::iterator it = split_req_v.begin(); it  != split_req_v.end(); it++)
-            {
+            {   
+                //if exceed the number of slot, then go to next node
+                if(count > m_cfg.SlotNum){
+                    break;
+                }
                 NS_LOG_LOGIC("node id " << count << "req_num: " << req_num);
                 
                 req_num = stoi(*it);
@@ -1027,6 +1035,8 @@ void MyAlgorithm::init(){
     m_served_req_num = 0;
 
     m_req_count = 0; //count to create request
+
+    m_r_num_created = 0;
 }
 
 //get the cpu frequency of certain physical node
