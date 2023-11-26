@@ -197,16 +197,16 @@ void MyAlgorithm::readEnergyPrice(){
 
 void MyAlgorithm::initFuncMap(){
    
-    FunctionInfo fi = {35, 5.31, 55,1, 16};
+    FunctionInfo fi = {35, 5.31, 55,30, 1, 16};
     m_funcInfoMap.add(1,fi);
 
-    fi = {63, 5.33, 158,1, 18};
+    fi = {63, 5.33, 158,30, 1, 18};
     m_funcInfoMap.add(2,fi);
 
-    fi = {20, 5.34, 332, 1, 16};
+    fi = {20, 5.34, 332, 30, 1, 16};
     m_funcInfoMap.add(3,fi);
 
-    fi = {2076, 4.89, 92, 15};
+    fi = {2076, 4.89, 92, 30, 1, 15};
     m_funcInfoMap.add(4,fi);
 }
   
@@ -1057,9 +1057,11 @@ float MyAlgorithm::getInstanCost(int phyNodeID, int funcType){
 }
 
 float MyAlgorithm::getEnergyPrice(int timeSlot){
+    
     int index = timeSlot % 24;
+    NS_LOG_DEBUG("getEnergyPrice INDEX " << index );
 
-    return m_energy_price.get(timeSlot);
+    return m_energy_price.get(index);
 }
 
 float MyAlgorithm::getPower(int funcType){
@@ -1074,6 +1076,8 @@ float MyAlgorithm::getRunCost(int funcType, int timeSlot){
     float price = getEnergyPrice(timeSlot);
 
     float power = getPower(funcType);
+
+    NS_LOG_DEBUG("POWER " << power << " enery price " << price);
 
     return price*power;
 
@@ -1118,6 +1122,8 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
 
                 commCost = dist * m_cfg.CommCostPara;
 
+                NS_LOG_DEBUG("commCost " << commCost);
+
                 // NS_LOG_ERROR(" dist " << dist);
 
                 totalCommCost += commCost;
@@ -1126,8 +1132,10 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
 
                 singleCost += commCost;
 
-                runCost = getRunCost((*it).deployNode.id, (*it).function.type);
+                runCost = getRunCost((*it).function.type, (*it).arriveTime);
                 result.push_back(runCost);
+
+                NS_LOG_DEBUG("runcost " << runCost);
                 singleCost += runCost;
 
                 totalRunCost += runCost;
@@ -1170,7 +1178,7 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
     
     numbers.push_back(totalCommCost/float(m_served_req_num));
     numbers.push_back(totalInstanCost/float(m_served_req_num));
-    numbers.push_back((totalInstanCost+totalCommCost)/float(m_served_req_num));
+    // numbers.push_back((totalInstanCost+totalCommCost)/float(m_served_req_num));
     numbers.push_back(totalRunCost/float(m_served_req_num));
 
     numbers.push_back(avg_cost);
@@ -1311,6 +1319,10 @@ void MyAlgorithm::scheduleRequests(float beta_input, float reduFactor_input, boo
     loadTopo();
 
     readEnergyPrice();
+
+    for (int i = 0; i < 24; i++){
+        NS_LOG_INFO("energyprice number " <<i << " is "<< m_energy_price.price_v[i]);
+    }
 
     init();
     initFuncMap();

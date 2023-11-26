@@ -847,13 +847,13 @@ struct EnergyPrice{
     std::vector<float> price_v;
     //check if the length is
     bool check(){
-        if (price_v.size() == 12){
+        if (price_v.size() == 24){
             return true;
         }else{
             return false;
         }
     }
-    //index means hour 0 to 24
+    //index means hour 0 to 23
     float get(int index){
 
         return price_v[index];
