@@ -186,7 +186,7 @@ void MyAlgorithm::readEnergyPrice(){
 
                 m_energy_price.add(stof(*it));
 
-                std::cout<< "m_energy_price push back " << stof(*it) << std::endl;
+               // std::cout<< "m_energy_price push back " << stof(*it) << std::endl;
             }
 
         }
@@ -197,16 +197,16 @@ void MyAlgorithm::readEnergyPrice(){
 
 void MyAlgorithm::initFuncMap(){
    
-    FunctionInfo fi = {35, 5.31, 55,30, 1, 16};
+    FunctionInfo fi = {35, 5.31, 55,30, 160, 16};
     m_funcInfoMap.add(1,fi);
 
-    fi = {63, 5.33, 158,30, 1, 18};
+    fi = {63, 5.33, 158,30, 180, 18};
     m_funcInfoMap.add(2,fi);
 
-    fi = {20, 5.34, 332, 30, 1, 16};
+    fi = {20, 5.34, 332, 30, 160, 16};
     m_funcInfoMap.add(3,fi);
 
-    fi = {2076, 4.89, 92, 30, 1, 15};
+    fi = {2076, 4.89, 92, 30, 150, 15};
     m_funcInfoMap.add(4,fi);
 }
   
@@ -413,6 +413,8 @@ bool MyAlgorithm::createRequest(int timeSlot, int funcType, int ingressID, Reque
            false,       // served
            pn,           // deployNode
            false,       //isColdStart
+           0,           //link delay
+           100,         //traffic
            };
 
            r = request;
@@ -660,7 +662,7 @@ bool MyAlgorithm::deployToNeighbour(DistSlice ds, Request &r){
 
         // NS_LOG_ERROR("Commcost is " << ds.vec[j].distance * m_cfg.CommCostPara);
 
-        if(ds.vec[j].distance * m_cfg.CommCostPara < instanCost){
+        if(ds.vec[j].distance * m_cfg.CommCostPara *r.traffic < instanCost){
 
             int index = -1;
 
@@ -1120,9 +1122,9 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
 
                 float dist = distance((*it).ingress.id, (*it).deployNode.id);
 
-                commCost = dist * m_cfg.CommCostPara;
+                commCost = dist * m_cfg.CommCostPara * (*it).traffic;
 
-                NS_LOG_DEBUG("commCost " << commCost);
+                NS_LOG_DEBUG("dist "<<dist<< " commCost " << commCost);
 
                 // NS_LOG_ERROR(" dist " << dist);
 

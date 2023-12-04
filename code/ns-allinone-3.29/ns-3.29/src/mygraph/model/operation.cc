@@ -14,6 +14,9 @@
 // #include "type.h"
 namespace ns3{
 
+
+NS_LOG_COMPONENT_DEFINE ("Operation");
+
 float CalcGPSDistance(float latitud1, float longitud1, float latitud2, float longitud2){
     double haversine;
     double temp;
@@ -27,6 +30,8 @@ float CalcGPSDistance(float latitud1, float longitud1, float latitud2, float lon
     haversine = (pow(sin((1.0 / 2) * (latitud2 - latitud1)), 2)) + ((cos(latitud1)) * (cos(latitud2)) * (pow(sin((1.0 / 2) * (longitud2 - longitud1)), 2)));
     temp = 2 * asin(std::min(1.0, sqrt(haversine)));
     distancia_puntos = RADIO_TERRESTRE * temp;
+
+    NS_LOG_DEBUG("distance " << distancia_puntos << "temp " << temp << " latitud1 "<< latitud1 << " latitud2 "<< latitud2 << "longitud1 " << longitud1 << "longitud2" << longitud2);
 
    return distancia_puntos;
 }

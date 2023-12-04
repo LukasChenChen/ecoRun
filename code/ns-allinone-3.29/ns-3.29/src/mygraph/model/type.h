@@ -299,6 +299,7 @@ struct Request{
     PhyNode  deployNode;
     bool     isColdStart;
     float    linkDelay;
+    float    traffic;
 
     void update(Function f, PhyNode p, bool coldStart){
        function = f;
