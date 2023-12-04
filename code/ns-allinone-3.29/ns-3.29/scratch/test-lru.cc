@@ -22,7 +22,7 @@ main (int argc, char *argv[])
    //this will rewrite the values in cfg files.
    float beta = 0.5;
 
-   float reduFactor = 10;
+   float reduFactor = 30;
 
    bool enable_simulation = false;
 
@@ -42,7 +42,7 @@ main (int argc, char *argv[])
 
    cmd.Parse (argc, argv);
 
-   LogComponentEnable ("Lru", LOG_LEVEL_INFO);
+   LogComponentEnable ("Lru", LOG_LEVEL_FUNCTION);
    LogComponentEnable ("Zipf", LOG_LEVEL_ERROR);
    LogComponentEnable ("network_controller", LOG_LEVEL_INFO);
    LogComponentEnable ("serverless_server", LOG_LEVEL_ERROR);

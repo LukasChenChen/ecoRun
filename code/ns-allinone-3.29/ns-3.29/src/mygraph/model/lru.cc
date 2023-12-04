@@ -35,7 +35,7 @@ namespace ns3 {
 
     // int inter_latency, intra_latency, inter_bw, intra_bw, domain_num, processing_cap;
 
-    std::string TopoName, RequestFile;
+    std::string TopoName, RequestFile, enrgyPriceFile;
     float CommCostPara, MemCap, Beta, ReduFactor, Alpha, cpuFreq;
     int NodeNum, SlotNum;
 
@@ -110,6 +110,11 @@ namespace ns3 {
             {
                 cpuFreq = stof(line.substr(pos+1));
                 // std::cout<< "cpuFreq " << cpuFreq << std::endl;
+            }
+            else if (tmp_key == "enrgyPriceFile")
+            {
+                enrgyPriceFile = line.substr(pos+1);
+                // std::cout<< "cpuFreq " << cpuFreq << std::endl;
                 break;
             }
            
@@ -135,23 +140,66 @@ namespace ns3 {
     m_cfg.ReduFactor =ReduFactor;
     m_cfg.Alpha =Alpha;
     m_cfg.cpuFreq = cpuFreq;
+    m_cfg.enrgyPriceFile = enrgyPriceFile;
     
     return true;
 
 }
 
+//read the energy price from the .csv file
+void Lru::readEnergyPrice(){
+
+    NS_LOG_INFO("-----read energy price-----");
+
+    std::string line;
+    std::ifstream myfile (m_cfg.enrgyPriceFile);
+
+    int rowNUm = 0;
+    
+    if (myfile.is_open()) {
+
+         while (getline (myfile, line)) {
+
+            
+            //skip first row, it is the title
+            if(rowNUm == 0){
+                rowNUm++;
+                continue;
+            }
+
+            std::string price_s = line;
+
+            std::vector<std::string> split_price_v;
+
+            boost::split(split_price_v, price_s, boost::is_any_of(","), boost::token_compress_on);
+
+            for (std::vector<std::string>::iterator it = split_price_v.begin(); it  != split_price_v.end(); it++)
+            {
+
+                m_energy_price.add(stof(*it));
+
+               // std::cout<< "m_energy_price push back " << stof(*it) << std::endl;
+            }
+
+        }
+
+    }
+
+}
+
+  
 void Lru::initFuncMap(){
    
-    FunctionInfo fi = {35, 5.31, 55};
+    FunctionInfo fi = {35, 5.31, 55,30, 1600, 16};
     m_funcInfoMap.add(1,fi);
 
-    fi = {63, 5.33, 158};
+    fi = {63, 5.33, 158,30, 1800, 18};
     m_funcInfoMap.add(2,fi);
 
-    fi = {20, 5.34, 332};
+    fi = {20, 5.34, 332, 30, 1600, 16};
     m_funcInfoMap.add(3,fi);
 
-    fi = {2076, 4.89, 92};
+    fi = {2076, 4.89, 92, 30, 1500, 15};
     m_funcInfoMap.add(4,fi);
 }
   
@@ -192,20 +240,24 @@ void Lru::loadTopo(){
 
                 int i = count;
              
-                if(i == 2)
+                if(i == 1)
                 {
-                    LATITUDE_S = *it;
 
-                    NS_LOG_LOGIC(" LATITUDE_S " << LATITUDE_S);
-                    
-                }else if(i == 3)
-                {
                     LONGITUDE_S = *it;
 
                     NS_LOG_LOGIC("LONGITUDE_S " << LONGITUDE_S);
                     
+                }else if(i == 2)
+                {
+                    LATITUDE_S = *it;
+
+                    NS_LOG_LOGIC(" LATITUDE_S " << LATITUDE_S);
+
+                    break;
+                    
                 }
-                count ++;
+
+                count++;
             }
 
             float latitude = stof(LATITUDE_S); 
@@ -464,7 +516,11 @@ void Lru::readRequests(){
 
             //get the number of each nodes
             for (std::vector<std::string>::iterator it = split_req_v.begin(); it  != split_req_v.end(); it++)
-            {
+            {   
+                //if exceed the number of slot, then go to next node
+                if(count > m_cfg.SlotNum){
+                    break;
+                }
                 NS_LOG_LOGIC("node id " << count << "req_num: " << req_num);
                 
                 req_num = stoi(*it);
@@ -588,17 +644,22 @@ int Lru::getContainerSize(int funcType){
 
 //get the instantion cost of a function
 float Lru::getInstanCost(int phyNodeID, int funcType){
-    float cpuFreq = getCPU(phyNodeID);
 
-    int size = getContainerSize(funcType);
+    return m_funcInfoMap.getSwitchingCost(funcType);
+}
 
-    float instanCost = (float)size/cpuFreq;
+float Lru::getEnergyPrice(int timeSlot){
+    
+    int index = timeSlot % 24;
+    NS_LOG_DEBUG("getEnergyPrice INDEX " << index );
 
-    if(cpuFreq == 0){
-        return 0;
-    }
+    return m_energy_price.get(index);
+}
 
-    return instanCost;
+float Lru::getPower(int funcType){
+
+    return m_funcInfoMap.getPower(funcType);
+
 }
 
 bool Lru::deployToNeighbour(DistSlice ds, Request &r){
@@ -613,7 +674,7 @@ bool Lru::deployToNeighbour(DistSlice ds, Request &r){
 
         float instanCost = getInstanCost( nodeID , r.function.type);
 
-        if(ds.vec[j].distance * m_cfg.CommCostPara < instanCost){
+        if(ds.vec[j].distance * m_cfg.CommCostPara*r.traffic < instanCost){
 
             int index = -1;
 
@@ -803,23 +864,16 @@ void Lru::init(){
 }
 
 //get the running cost
-float Lru::getRunCost(int phyNodeID, int funcType){
-    float cpuFreq = getCPU(phyNodeID);
+float Lru::getRunCost(int funcType, int timeSlot){
 
-    int size = getContainerSize(funcType);
+    float price = getEnergyPrice(timeSlot);
 
-    float runCost = (float)size*cpuFreq*m_cfg.Alpha;
-    
-    if(size == 0){
-        NS_LOG_INFO("run cost size is 0");
-    }
-    else if(cpuFreq == 0){
-        NS_LOG_INFO("run cost cpuFreq is 0");
-    }
-    else if(m_cfg.Alpha == 0){
-        NS_LOG_INFO("run cost Alpha is 0");
-    }
-    return runCost;
+    float power = getPower(funcType);
+
+    NS_LOG_DEBUG("POWER " << power << " enery price " << price);
+
+    return price*power;
+
 }
 
 void Lru::printResult(std::string filename, bool verbose){
@@ -859,7 +913,7 @@ void Lru::printResult(std::string filename, bool verbose){
 
                 float dist = distance((*it).ingress.id, (*it).deployNode.id);
 
-                commCost = dist * m_cfg.CommCostPara;
+                commCost = dist * m_cfg.CommCostPara * (*it).traffic;
 
                 // NS_LOG_ERROR(" dist " << dist);
 
@@ -869,7 +923,7 @@ void Lru::printResult(std::string filename, bool verbose){
 
                 singleCost += commCost;
 
-                runCost = getRunCost((*it).deployNode.id, (*it).function.type);
+                runCost = getRunCost((*it).function.type, (*it).arriveTime);
                 result.push_back(runCost);
                 singleCost += runCost;
 
@@ -914,7 +968,7 @@ void Lru::printResult(std::string filename, bool verbose){
     
     numbers.push_back(totalCommCost/float(m_served_req_num));
     numbers.push_back(totalInstanCost/float(m_served_req_num));
-    numbers.push_back((totalInstanCost+totalCommCost)/float(m_served_req_num));
+  //  numbers.push_back((totalInstanCost+totalCommCost)/float(m_served_req_num));
     numbers.push_back(totalRunCost/float(m_served_req_num));
 
     numbers.push_back(avg_cost);
@@ -1053,6 +1107,7 @@ void Lru::scheduleRequests(float beta_input, float reduFactor_input, bool verbos
     print_parameter(m_cfg);
 
     loadTopo();
+    readEnergyPrice();
     init();
     initFuncMap();
     readRequests();

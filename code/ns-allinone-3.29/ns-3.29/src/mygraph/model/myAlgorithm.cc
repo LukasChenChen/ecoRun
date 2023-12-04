@@ -197,16 +197,16 @@ void MyAlgorithm::readEnergyPrice(){
 
 void MyAlgorithm::initFuncMap(){
    
-    FunctionInfo fi = {35, 5.31, 55,30, 160, 16};
+    FunctionInfo fi = {35, 5.31, 55,30, 1600, 16};
     m_funcInfoMap.add(1,fi);
 
-    fi = {63, 5.33, 158,30, 180, 18};
+    fi = {63, 5.33, 158,30, 1800, 18};
     m_funcInfoMap.add(2,fi);
 
-    fi = {20, 5.34, 332, 30, 160, 16};
+    fi = {20, 5.34, 332, 30, 1600, 16};
     m_funcInfoMap.add(3,fi);
 
-    fi = {2076, 4.89, 92, 30, 150, 15};
+    fi = {2076, 4.89, 92, 30, 1500, 15};
     m_funcInfoMap.add(4,fi);
 }
   

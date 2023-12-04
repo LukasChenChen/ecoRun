@@ -1,6 +1,6 @@
 TopoName=config/selected-topo.csv
 RequestFile=config/sorted.csv
-CommCostPara=0.01
+CommCostPara=0.1
 MemCap=10000
 NodeNum=76
 Beta=1.5
