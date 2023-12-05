@@ -62,13 +62,19 @@ public:
 
   void genTraffic(int time_slot, int time_slot_num);
 
-  float getInstanCost(int phyNodeID, int funcType);
-
   float getCPU(int phyNodeID);
 
   int getContainerSize(int funcType);
 
-  float getRunCost(int phyNodeID, int funcType);
+  void readEnergyPrice();
+
+  float getInstanCost(int phyNodeID, int funcType);
+
+  float getEnergyPrice(int timeSlot);
+
+  float getPower(int funcType);
+
+  float getRunCost(int funcType, int timeSlot);
 
   ServerlessConfig m_cfg;
 
@@ -104,6 +110,10 @@ public:
   int m_total_req_num;
 
   int m_served_req_num;
+
+  EnergyPrice m_energy_price;
+
+  int m_r_num_created; //log the number of requests being created
 
 
 };//END class Hist

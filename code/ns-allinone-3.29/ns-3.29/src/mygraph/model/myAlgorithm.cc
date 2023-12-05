@@ -463,11 +463,14 @@ void MyAlgorithm::createRequestInSlot(int timeSlot, int funcType, ReqOnNodes ron
 void MyAlgorithm::createRequests(){
 
     for (auto it = m_rontt.numMap.begin(); it != m_rontt.numMap.end(); it++){
+
         int funcType = it->first;
         ReqOnNodesTime ront = it->second;
         //iterate over all time slot
         // for(int i = 0; i < ront.numVector.size(); i++){
         for(int i = 0; i < m_cfg.SlotNum; i++){
+
+            NS_LOG_INFO("create requests for type " <<  it->first << " slot " << i+1);
             //time slot start from 1
             createRequestInSlot(i+1, funcType, ront.numVector[i]);
         }
@@ -532,9 +535,9 @@ void MyAlgorithm::readRequests(){
             for (std::vector<std::string>::iterator it = split_req_v.begin(); it  != split_req_v.end(); it++)
             {   
                 //if exceed the number of slot, then go to next node
-                if(count > m_cfg.SlotNum){
-                    break;
-                }
+                // if(count > m_cfg.SlotNum){
+                //     break;
+                // }
                 NS_LOG_LOGIC("node id " << count << "req_num: " << req_num);
                 
                 req_num = stoi(*it);

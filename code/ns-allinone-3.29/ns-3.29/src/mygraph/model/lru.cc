@@ -406,6 +406,8 @@ bool Lru::createRequest(int timeSlot, int funcType, int ingressID, Request &r){
            false,       // served
            pn,           // deployNode
            false,       //isColdStart
+            0,           //link delay
+           100,         //traffic
            };
 
            r = request;
@@ -519,9 +521,9 @@ void Lru::readRequests(){
             for (std::vector<std::string>::iterator it = split_req_v.begin(); it  != split_req_v.end(); it++)
             {   
                 //if exceed the number of slot, then go to next node
-                if(count > m_cfg.SlotNum){
-                    break;
-                }
+                // if(count > m_cfg.SlotNum){
+                //     break;
+                // }
                 NS_LOG_LOGIC("node id " << count << "req_num: " << req_num);
                 
                 req_num = stoi(*it);
