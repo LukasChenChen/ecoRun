@@ -857,7 +857,13 @@ struct EnergyPrice{
     //index means hour 0 to 23
     float get(int index){
 
-        return price_v[index];
+        if(index < price_v.size()){
+            return price_v[index];
+        }
+        else{
+            std::cout << "get energy price index " << index << " do not exist" << std::endl;
+            return 0;
+        }
 
     }
 

@@ -42,7 +42,7 @@ main (int argc, char *argv[])
 
    cmd.Parse (argc, argv);
 
-   LogComponentEnable ("FixedCaching", LOG_LEVEL_INFO);
+   LogComponentEnable ("FixedCaching", LOG_LEVEL_FUNCTION);
    LogComponentEnable ("Zipf", LOG_LEVEL_ERROR);
    LogComponentEnable ("network_controller", LOG_LEVEL_INFO);
    LogComponentEnable ("serverless_server", LOG_LEVEL_ERROR);

@@ -68,7 +68,13 @@ public:
 
   float getInstanCost(int phyNodeID, int funcType);
 
-  float getRunCost(int phyNodeID, int funcType);
+  float getRunCost(int funcType, int timeSlot);
+
+  void readEnergyPrice();
+
+  float getEnergyPrice(int timeSlot);
+
+  float getPower(int funcType);
 
   ServerlessConfig m_cfg;
 
@@ -104,6 +110,8 @@ public:
   int m_total_req_num;
 
   int m_served_req_num;
+
+  EnergyPrice m_energy_price;
 
 
 };//END class fixedcaching

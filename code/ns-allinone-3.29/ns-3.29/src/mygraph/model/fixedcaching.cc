@@ -38,7 +38,7 @@ namespace ns3 {
 
     // int inter_latency, intra_latency, inter_bw, intra_bw, domain_num, processing_cap;
 
-    std::string TopoName, RequestFile;
+    std::string TopoName, RequestFile, enrgyPriceFile;
     float CommCostPara, MemCap, Beta, ReduFactor, Alpha, cpuFreq;
     int NodeNum, SlotNum;
 
@@ -108,6 +108,11 @@ namespace ns3 {
             {
                 cpuFreq = stof(line.substr(pos+1));
                 // std::cout<< "cpuFreq " << cpuFreq << std::endl;
+            }
+            else if (tmp_key == "enrgyPriceFile")
+            {
+                enrgyPriceFile = line.substr(pos+1);
+                // std::cout<< "cpuFreq " << cpuFreq << std::endl;
                 break;
             }
            
@@ -137,23 +142,65 @@ namespace ns3 {
     m_cfg.ReduFactor =ReduFactor;
     m_cfg.Alpha =Alpha;
     m_cfg.cpuFreq = cpuFreq;
+    m_cfg.enrgyPriceFile = enrgyPriceFile;
     
     return true;
 
 }
 
+//read the energy price from the .csv file
+void FixedCaching::readEnergyPrice(){
+
+    NS_LOG_INFO("-----read energy price-----");
+
+    std::string line;
+    std::ifstream myfile (m_cfg.enrgyPriceFile);
+
+    int rowNUm = 0;
+    
+    if (myfile.is_open()) {
+
+         while (getline (myfile, line)) {
+
+            
+            //skip first row, it is the title
+            if(rowNUm == 0){
+                rowNUm++;
+                continue;
+            }
+
+            std::string price_s = line;
+
+            std::vector<std::string> split_price_v;
+
+            boost::split(split_price_v, price_s, boost::is_any_of(","), boost::token_compress_on);
+
+            for (std::vector<std::string>::iterator it = split_price_v.begin(); it  != split_price_v.end(); it++)
+            {
+
+                m_energy_price.add(stof(*it));
+
+               // std::cout<< "m_energy_price push back " << stof(*it) << std::endl;
+            }
+
+        }
+
+    }
+
+}
+
 void FixedCaching::initFuncMap(int lifeTime){
    
-    FunctionInfo fi = {35, 5.31, 55, lifeTime};
+    FunctionInfo fi = {35, 5.31, 55,30, 1600, 16};
     m_funcInfoMap.add(1,fi);
 
-    fi = {63, 5.33, 158, lifeTime};
+    fi = {63, 5.33, 158,30, 1800, 18};
     m_funcInfoMap.add(2,fi);
 
-    fi = {20, 5.34, 332, lifeTime};
+    fi = {20, 5.34, 332, 30, 1600, 16};
     m_funcInfoMap.add(3,fi);
 
-    fi = {2076, 4.89, 92, lifeTime};
+    fi = {2076, 4.89, 92, 30, 1500, 15};
     m_funcInfoMap.add(4,fi);
 }
   
@@ -194,20 +241,24 @@ void FixedCaching::loadTopo(){
 
                 int i = count;
              
-                if(i == 2)
+                if(i == 1)
                 {
-                    LATITUDE_S = *it;
 
-                    NS_LOG_LOGIC(" LATITUDE_S " << LATITUDE_S);
-                    
-                }else if(i == 3)
-                {
                     LONGITUDE_S = *it;
 
                     NS_LOG_LOGIC("LONGITUDE_S " << LONGITUDE_S);
                     
+                }else if(i == 2)
+                {
+                    LATITUDE_S = *it;
+
+                    NS_LOG_LOGIC(" LATITUDE_S " << LATITUDE_S);
+
+                    break;
+                    
                 }
-                count ++;
+
+                count++;
             }
 
             float latitude = stof(LATITUDE_S); 
@@ -224,7 +275,7 @@ void FixedCaching::loadTopo(){
                 latitude, //latitude
                 longitude, //longitude
                 m_cfg.MemCap, //mem
-                m_cfg.cpuFreq,
+                m_cfg.cpuFreq, //cpu frequency of the node
             };
 
             m_topo.add(nodeID, f);
@@ -357,6 +408,8 @@ bool FixedCaching::createRequest(int timeSlot, int funcType, int ingressID, Requ
            false,       // served
            pn,           // deployNode
            false,       //isColdStart
+           0,           //link delay
+           100,         //traffic
            };
 
            r = request;
@@ -594,17 +647,35 @@ float FixedCaching::getCPU(int phyNodeID){
 
 //get the instantion cost of a function
 float FixedCaching::getInstanCost(int phyNodeID, int funcType){
-    float cpuFreq = getCPU(phyNodeID);
 
-    int size = getContainerSize(funcType);
+    return m_funcInfoMap.getSwitchingCost(funcType);
+}
 
-    float instanCost = (float)size/cpuFreq;
+float FixedCaching::getEnergyPrice(int timeSlot){
+    
+    int index = timeSlot % 24;
+    NS_LOG_DEBUG("getEnergyPrice INDEX " << index );
 
-    if(cpuFreq == 0){
-        return 0;
-    }
+    return m_energy_price.get(index);
+}
 
-    return instanCost;
+float FixedCaching::getPower(int funcType){
+
+    return m_funcInfoMap.getPower(funcType);
+
+}
+
+//get the running cost
+float FixedCaching::getRunCost(int funcType, int timeSlot){
+
+    float price = getEnergyPrice(timeSlot);
+
+    float power = getPower(funcType);
+
+    NS_LOG_DEBUG("POWER " << power << " enery price " << price);
+
+    return price*power;
+
 }
 
 bool FixedCaching::deployToNeighbour(DistSlice ds, Request &r){
@@ -619,7 +690,7 @@ bool FixedCaching::deployToNeighbour(DistSlice ds, Request &r){
 
         float instanCost = getInstanCost( nodeID , r.function.type);
 
-        if(ds.vec[j].distance * m_cfg.CommCostPara < instanCost){
+        if(ds.vec[j].distance * m_cfg.CommCostPara *r.traffic< instanCost){
 
             int index = -1;
 
@@ -821,25 +892,7 @@ void FixedCaching::init(){
     m_req_count = 0; //count to create request
 }
 
-//get the running cost
-float FixedCaching::getRunCost(int phyNodeID, int funcType){
-    float cpuFreq = getCPU(phyNodeID);
 
-    int size = getContainerSize(funcType);
-
-    float runCost = (float)size*cpuFreq*m_cfg.Alpha;
-    
-    if(size == 0){
-        NS_LOG_INFO("run cost size is 0");
-    }
-    else if(cpuFreq == 0){
-        NS_LOG_INFO("run cost cpuFreq is 0");
-    }
-    else if(m_cfg.Alpha == 0){
-        NS_LOG_INFO("run cost Alpha is 0");
-    }
-    return runCost;
-}
 
 void FixedCaching::printResult(std::string filename, bool verbose){
     NS_LOG_FUNCTION(this);
@@ -878,7 +931,7 @@ void FixedCaching::printResult(std::string filename, bool verbose){
 
                 float dist = distance((*it).ingress.id, (*it).deployNode.id);
 
-                commCost = dist * m_cfg.CommCostPara;
+                commCost = dist * m_cfg.CommCostPara * (*it).traffic;
 
                 // NS_LOG_ERROR(" dist " << dist);
 
@@ -888,7 +941,7 @@ void FixedCaching::printResult(std::string filename, bool verbose){
 
                 singleCost += commCost;
 
-                runCost = getRunCost((*it).deployNode.id, (*it).function.type);
+                runCost = getRunCost((*it).function.type, (*it).arriveTime);
                 result.push_back(runCost);
                 singleCost += runCost;
 
@@ -933,7 +986,7 @@ void FixedCaching::printResult(std::string filename, bool verbose){
     
     numbers.push_back(totalCommCost/float(m_served_req_num));
     numbers.push_back(totalInstanCost/float(m_served_req_num));
-    numbers.push_back((totalInstanCost+totalCommCost)/float(m_served_req_num));
+    // numbers.push_back((totalInstanCost+totalCommCost)/float(m_served_req_num));
     numbers.push_back(totalRunCost/float(m_served_req_num));
 
     numbers.push_back(avg_cost);
@@ -1074,6 +1127,7 @@ void FixedCaching::scheduleRequests(float beta_input, float reduFactor_input, bo
     print_parameter(m_cfg);
 
     loadTopo();
+    readEnergyPrice();
     init();
     initFuncMap(lifeTime_G);
     readRequests();
