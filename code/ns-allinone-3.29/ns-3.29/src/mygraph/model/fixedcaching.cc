@@ -406,7 +406,8 @@ void FixedCaching::createRequests(){
         int funcType = it->first;
         ReqOnNodesTime ront = it->second;
         //iterate over all time slot
-        for(int i = 0; i < ront.numVector.size(); i++){
+        // for(int i = 0; i < ront.numVector.size(); i++){
+        for(int i = 0; i < m_cfg.SlotNum; i++){
             //time slot start from 1
             createRequestInSlot(i+1, funcType, ront.numVector[i]);
         }
