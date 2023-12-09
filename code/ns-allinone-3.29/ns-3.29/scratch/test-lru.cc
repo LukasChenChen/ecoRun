@@ -30,9 +30,13 @@ main (int argc, char *argv[])
 
    float alpha = 0.05;
 
+   int slotnum = 1;
+
    cmd.AddValue ("beta", "zipf beta", beta);
 
    cmd.AddValue ("reduFactor", "reduce the number of requests", reduFactor);
+
+   cmd.AddValue ("slotnum", "number of slot used", slotnum);
 
    cmd.AddValue ("simu", "do simulation", enable_simulation);
 
@@ -49,7 +53,7 @@ main (int argc, char *argv[])
 
    Lru lru;
 
-   lru.scheduleRequests(beta, reduFactor, verbose, alpha);
+   lru.scheduleRequests(beta, reduFactor, verbose, alpha, slotnum);
 
    if(enable_simulation){
 

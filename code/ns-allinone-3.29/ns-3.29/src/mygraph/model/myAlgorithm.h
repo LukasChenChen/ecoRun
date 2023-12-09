@@ -52,7 +52,7 @@ public:
 
   void deployRequests();
 
-  void scheduleRequests(float beta_input, float reduFactor_input, bool verbose, float alpha);
+  void scheduleRequests(float beta_input, float reduFactor_input, bool verbose, float alpha, int slotnum);
 
   Function getIdleFunction(int phynodeID, int funcType, int &index);
 

@@ -89,21 +89,21 @@ namespace ns3 {
                 NodeNum = stoi(line.substr(pos+1));
                 // std::cout<< "NodeNum " << NodeNum << std::endl;
             }
-            else if (tmp_key == "Beta")
-            {
-                Beta = stof(line.substr(pos+1));
-                // std::cout<< "Beta " << Beta << std::endl;
-            }
-            else if (tmp_key == "SlotNum")
-            {
-                SlotNum = stoi(line.substr(pos+1));
-                // std::cout<< "SlotNum " << SlotNum << std::endl;
-            }
-            else if (tmp_key == "ReduFactor")
-            {
-                ReduFactor = stof(line.substr(pos+1));
-                // std::cout<< "ReduFactor " << ReduFactor << std::endl;
-            }
+            // else if (tmp_key == "Beta")
+            // {
+            //     Beta = stof(line.substr(pos+1));
+            //     // std::cout<< "Beta " << Beta << std::endl;
+            // }
+            // else if (tmp_key == "SlotNum")
+            // {
+            //     SlotNum = stoi(line.substr(pos+1));
+            //     // std::cout<< "SlotNum " << SlotNum << std::endl;
+            // }
+            // else if (tmp_key == "ReduFactor")
+            // {
+            //     ReduFactor = stof(line.substr(pos+1));
+            //     // std::cout<< "ReduFactor " << ReduFactor << std::endl;
+            // }
             else if (tmp_key == "Alpha")
             {
                 Alpha = stof(line.substr(pos+1));
@@ -142,9 +142,9 @@ namespace ns3 {
     m_cfg.CommCostPara = CommCostPara;
     m_cfg.MemCap = MemCap;
     m_cfg.NodeNum = NodeNum;
-    m_cfg.Beta =Beta;
-    m_cfg.SlotNum =SlotNum;
-    m_cfg.ReduFactor =ReduFactor;
+    // m_cfg.Beta =Beta;
+    // m_cfg.SlotNum =SlotNum;
+    // m_cfg.ReduFactor =ReduFactor;
     m_cfg.Alpha =Alpha;
     m_cfg.cpuFreq =cpuFreq;
     m_cfg.enrgyPriceFile = enrgyPriceFile;
@@ -1313,12 +1313,14 @@ void MyAlgorithm::genTraffic(int time_slot, int time_slot_num){
 
 }
 
-void MyAlgorithm::scheduleRequests(float beta_input, float reduFactor_input, bool verbose, float alpha){
+void MyAlgorithm::scheduleRequests(float beta_input, float reduFactor_input, bool verbose, float alpha, int slotnum){
     loadConfig("config/config.txt");
 
     m_cfg.Beta = beta_input;
     m_cfg.ReduFactor = reduFactor_input;
     m_cfg.Alpha = alpha;
+    m_cfg.SlotNum = slotnum;
+
 
     print_parameter(m_cfg);
 
