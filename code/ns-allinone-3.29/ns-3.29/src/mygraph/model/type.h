@@ -148,14 +148,17 @@ struct Function{
 
     void activePriority(float m_clock, FunctionFreq &m_functionfreq){
         int freq = m_functionfreq.get(type);
-        clock = m_clock; // unuse
+        // clock = m_clock; 
+        // priority = clock + ((float)freq + switchingCost)/(size/1000);
+
         priority = ((float)freq + switchingCost)/(size/1000);
     }
 
-    void cachePriority(FunctionFreq m_functionfreq){
-        int freq = m_functionfreq.get(type);
-        priority =  ((float)freq + switchingCost)/(size/1000);
-    }
+    // void cachePriority(FunctionFreq m_functionfreq, float m_clock){
+    //     int freq = m_functionfreq.get(type);
+    //     clock = m_clock; 
+    //     priority = clock + ((float)freq + switchingCost)/(size/1000);
+    // }
 
     void minusLife(){
         lifeTime = lifeTime - 1;

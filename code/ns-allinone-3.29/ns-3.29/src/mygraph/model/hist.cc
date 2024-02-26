@@ -193,16 +193,16 @@ void Hist::readEnergyPrice(){
 
 void Hist::initFuncMap(int lifeTime){
    
-    FunctionInfo fi = {35, 5.31, 55,30, 1600, 16};
+    FunctionInfo fi = {35, 5.31, 55,lifeTime, 1600, 16};
     m_funcInfoMap.add(1,fi);
 
-    fi = {63, 5.33, 158,30, 1800, 18};
+    fi = {63, 5.33, 158,lifeTime, 1800, 18};
     m_funcInfoMap.add(2,fi);
 
-    fi = {20, 5.34, 332, 30, 1600, 16};
+    fi = {20, 5.34, 332, lifeTime, 1600, 16};
     m_funcInfoMap.add(3,fi);
 
-    fi = {2076, 4.89, 92, 30, 1500, 15};
+    fi = {2076, 4.89, 92, lifeTime, 1500, 15};
     m_funcInfoMap.add(4,fi);
 }
   
@@ -611,8 +611,8 @@ Function Hist::getIdleFunction(int phynodeID, int funcType, int &index){
 //place to neighbour with cached container
 void Hist::placeToNeighbour(Request &r, Function function, int index, int phyNodeID){
     NS_LOG_FUNCTION(this);
-
-    // function.activeLifeTime(lifeTimeHist_G);
+    //TODO: use this or not
+    function.activeLifeTime(lifeTimeHist_G);
     
     //put the function in active list
     m_afs.add(function, phyNodeID, m_functionfreq, m_clock);
@@ -777,7 +777,7 @@ void Hist::createToCurrent(Request &r){
 void Hist::placeToCurrent(Request &r, Function f, int index){
     NS_LOG_FUNCTION(this);
     //renew the lifetime
-    // f.activeLifeTime(lifeTimeHist_G);
+    f.activeLifeTime(lifeTimeHist_G);
 
     m_afs.add(f, r.ingress.id, m_functionfreq, m_clock);
 
