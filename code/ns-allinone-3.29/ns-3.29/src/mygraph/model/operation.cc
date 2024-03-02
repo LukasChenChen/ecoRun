@@ -193,4 +193,36 @@ void print_parameter(ns3::ServerlessConfig cfg){
 
 }
 
+//print result every timeslot
+void printResultPerSlot(std::string filename, ResultAllSlot result_all_slot){
+    std::cout <<"------printResultPerSlot----" << std::endl;
+
+
+    // std::string filename = "result/my_result.csv";
+    std::ofstream outfile;
+
+    outfile.open(filename, std::ofstream::app);//append mode
+    if (outfile.is_open())
+    {  
+
+        for(auto it = result_all_slot.results.begin(); it != result_all_slot.results.end(); it++){
+
+       
+            outfile << "timeslot"<< it->first << "," << it->second.avg_cost_per_slot << "," << it->second.avg_cold_freq_per_slot<<","<<it->second.num_req_per_slot;
+        
+            outfile<<std::endl;
+        
+       }
+       outfile.close();
+      
+
+
+    }
+    else
+    {
+       std::cout<< "failes to open file " << filename << std::endl;
+    }
+    
+}
+
 }//end ns3 namespace

@@ -785,9 +785,10 @@ void MyAlgorithm::deployRequest(Request &r){
     DistSlice ds = sortPhyNodes(r);
     
     int index = -1;
+
     Function f = getIdleFunction(r.ingress.id, r.function.type, index);
 
-    if( index == -1){
+    if(index == -1){
         //try cache container on neighbour
         if(deployToNeighbour(ds, r) == false){
             //create a new one on local
@@ -1089,6 +1090,8 @@ float MyAlgorithm::getRunCost(int funcType, int timeSlot){
 
 }
 
+
+
 void MyAlgorithm::printResult(std::string filename, bool verbose){
     NS_LOG_FUNCTION(this);
     //result [time slot, id, type, linkdelay, processingdelay, coldstartdelay, iscoldstart, total delay]
@@ -1104,10 +1107,23 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
     float totalRunCost = 0;
 
 
+    //add some new variables for every slot
+    float avg_cost_per_slot = 0;
+    float avg_cold_freq_per_slot = 0;
+    float num_req_per_slot = 0;
+
+    ResultAllSlot result_all_slot = {};
+
+    //i is timeslot 
     for(int i=1; i<= m_request_map.size(); i++){
         if(m_request_map.rsMap.find(i) != m_request_map.rsMap.end()){
             auto it_map = m_request_map.rsMap.find(i);
             // Requests rs = it_map->second;
+
+            //print for each time slot here < time slot index, avg energy cost, cold-start freq.
+            avg_cost_per_slot = 0;
+            avg_cold_freq_per_slot = 0;
+            num_req_per_slot = 0;
 
             for(auto it = it_map->second.rs.begin(); it != it_map->second.rs.end(); it++){
                 //skip if unserved
@@ -1156,6 +1172,8 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
 
                     m_cold_req_num++;
 
+                    avg_cold_freq_per_slot++; 
+
                 }else{
                     
                     result.push_back(0.0);
@@ -1163,17 +1181,35 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
                 }
                 result.push_back(singleCost);
                 avg_cost += singleCost;
+
+                avg_cost_per_slot += singleCost;
+
                 if(verbose == true){
                     write_vector_file(filename, result);
                 }
                 result.clear();
                 singleCost = 0;//total cost for one request
-            }
+
+                //calculate the result for each time slot 
+                num_req_per_slot++;
+            }//end iterate over the time slot
+
+            avg_cost_per_slot = avg_cost_per_slot/num_req_per_slot;
+            avg_cold_freq_per_slot = avg_cold_freq_per_slot/num_req_per_slot;
+
+            ResultPerSlot result_per_slot;
+            result_per_slot.init(i, avg_cost_per_slot, avg_cold_freq_per_slot, num_req_per_slot);
+            result_all_slot.add(i, result_per_slot);
         }
+       
     }//end for
+
+    //print for each time slot first
+    printResultPerSlot(filename, result_all_slot);
 
     //log total numbers:
     write_result_title(filename);
+    //these record the final result
     std::vector<float> numbers;
     numbers.push_back(float(m_cold_req_num));
     numbers.push_back(float(m_served_req_num));

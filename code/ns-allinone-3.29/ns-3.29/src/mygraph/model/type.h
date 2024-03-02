@@ -877,6 +877,43 @@ struct EnergyPrice{
 };
 
 
+struct ResultPerSlot{
+    int slot_index;
+    float avg_cost_per_slot;
+    float avg_cold_freq_per_slot;
+    float num_req_per_slot;
+
+    void init(int i, float cost, float cold_freq, float num){
+        slot_index = i;
+        avg_cost_per_slot = cost;
+        avg_cold_freq_per_slot = cold_freq;
+        num_req_per_slot = num;
+    }
+
+};
+
+struct ResultAllSlot{
+    std::map<int, ResultPerSlot> results; //<timeslotindex, resultsperslot>
+
+    void add(int timeslot, ResultPerSlot result){
+        results.insert({timeslot, result});
+    }
+
+    bool get(int timeslot, ResultPerSlot &result){
+
+        if(results.find(timeslot) == results.end()){
+            return false;
+        }else{
+            result = results[timeslot];
+            return true;
+        }
+    }
+
+};
+
+
+
+
 } //end ns3
 
 #endif /* TYPE_H */
