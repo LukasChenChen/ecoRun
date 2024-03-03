@@ -208,7 +208,7 @@ void printResultPerSlot(std::string filename, ResultAllSlot result_all_slot){
         for(auto it = result_all_slot.results.begin(); it != result_all_slot.results.end(); it++){
 
        
-            outfile << "timeslot"<< it->first << "," << it->second.avg_cost_per_slot << "," << it->second.avg_cold_freq_per_slot<<","<<it->second.num_req_per_slot;
+            outfile << "timeslot"<< "," << it->first << "," << it->second.avg_cost_per_slot << "," << it->second.avg_cold_freq_per_slot<<","<<it->second.num_req_per_slot <<","<<it->second.num_req_per_slot_all;
         
             outfile<<std::endl;
         

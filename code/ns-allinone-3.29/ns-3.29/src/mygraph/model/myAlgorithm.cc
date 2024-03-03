@@ -1111,6 +1111,7 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
     float avg_cost_per_slot = 0;
     float avg_cold_freq_per_slot = 0;
     float num_req_per_slot = 0;
+    float num_req_per_slot_all = 0;
 
     ResultAllSlot result_all_slot = {};
 
@@ -1124,8 +1125,11 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
             avg_cost_per_slot = 0;
             avg_cold_freq_per_slot = 0;
             num_req_per_slot = 0;
+            num_req_per_slot_all=0;
 
             for(auto it = it_map->second.rs.begin(); it != it_map->second.rs.end(); it++){
+
+                num_req_per_slot_all++;
                 //skip if unserved
                 if((*it).served == false){
                     continue;
@@ -1134,6 +1138,9 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
                 NS_LOG_LOGIC("request served");
 
                 m_served_req_num += 1;
+
+                 //calculate the result for each time slot 
+                num_req_per_slot++;
                 
                 result.push_back(i);
                 result.push_back(float((*it).id));
@@ -1190,15 +1197,13 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
                 result.clear();
                 singleCost = 0;//total cost for one request
 
-                //calculate the result for each time slot 
-                num_req_per_slot++;
             }//end iterate over the time slot
 
             avg_cost_per_slot = avg_cost_per_slot/num_req_per_slot;
             avg_cold_freq_per_slot = avg_cold_freq_per_slot/num_req_per_slot;
 
             ResultPerSlot result_per_slot;
-            result_per_slot.init(i, avg_cost_per_slot, avg_cold_freq_per_slot, num_req_per_slot);
+            result_per_slot.init(i, avg_cost_per_slot, avg_cold_freq_per_slot, num_req_per_slot, num_req_per_slot_all);
             result_all_slot.add(i, result_per_slot);
         }
        
