@@ -191,16 +191,16 @@ void FixedCaching::readEnergyPrice(){
 
 void FixedCaching::initFuncMap(int lifeTime){
    
-    FunctionInfo fi = {35, 5.31, 55,30, 1600, 16};
+    FunctionInfo fi = {35, 5.31, 55,30, 3200, 16};
     m_funcInfoMap.add(1,fi);
 
-    fi = {63, 5.33, 158,30, 1800, 18};
+    fi = {63, 5.33, 158,30, 3600, 18};
     m_funcInfoMap.add(2,fi);
 
-    fi = {20, 5.34, 332, 30, 1600, 16};
+    fi = {20, 5.34, 332, 30, 3200, 16};
     m_funcInfoMap.add(3,fi);
 
-    fi = {2076, 4.89, 92, 30, 1500, 15};
+    fi = {2076, 4.89, 92, 30, 3000, 15};
     m_funcInfoMap.add(4,fi);
 }
   
@@ -909,6 +909,7 @@ void FixedCaching::printResult(std::string filename, bool verbose){
     float totalRunCost = 0;
 
     //add some new variables for every slot
+    float avg_switchingcost_per_slot = 0;
     float avg_cost_per_slot = 0;
     float avg_cold_freq_per_slot = 0;
     float num_req_per_slot = 0;
@@ -923,6 +924,7 @@ void FixedCaching::printResult(std::string filename, bool verbose){
             // Requests rs = it_map->second;
 
             //print for each time slot here < time slot index, avg energy cost, cold-start freq.
+            avg_switchingcost_per_slot = 0;
             avg_cost_per_slot = 0;
             avg_cold_freq_per_slot = 0;
             num_req_per_slot = 0;
@@ -950,7 +952,7 @@ void FixedCaching::printResult(std::string filename, bool verbose){
 
                 float dist = distance((*it).ingress.id, (*it).deployNode.id);
 
-                commCost = dist * m_cfg.CommCostPara * (*it).traffic;
+                commCost = dist * m_cfg.CommCostPara * (*it).traffic/6; //per million in USD
 
                 // NS_LOG_ERROR(" dist " << dist);
 
@@ -960,17 +962,19 @@ void FixedCaching::printResult(std::string filename, bool verbose){
 
                 singleCost += commCost;
 
-                runCost = getRunCost((*it).function.type, (*it).arriveTime);
+                runCost = getRunCost((*it).function.type, (*it).arriveTime)/6; //per million in USD
                 result.push_back(runCost);
                 singleCost += runCost;
 
                 totalRunCost += runCost;
 
                 if((*it).isColdStart == true){
-                    instanCost = getInstanCost((*it).deployNode.id, (*it).function.type);
+                    instanCost = getInstanCost((*it).deployNode.id, (*it).function.type)/6;//per million in USD
                     result.push_back(instanCost);
                     result.push_back(1.0);
                     singleCost += instanCost;
+
+                    avg_switchingcost_per_slot += instanCost;
 
                     totalInstanCost += instanCost;
 
@@ -995,12 +999,13 @@ void FixedCaching::printResult(std::string filename, bool verbose){
                 result.clear();
                 singleCost = 0;//total cost for one request
             }
-
+            
+            avg_switchingcost_per_slot = avg_switchingcost_per_slot/num_req_per_slot;  //per million in USD
             avg_cost_per_slot = avg_cost_per_slot/num_req_per_slot;
             avg_cold_freq_per_slot = avg_cold_freq_per_slot/num_req_per_slot;
 
             ResultPerSlot result_per_slot;
-            result_per_slot.init(i, avg_cost_per_slot, avg_cold_freq_per_slot, num_req_per_slot, num_req_per_slot_all);
+            result_per_slot.init(i, avg_switchingcost_per_slot, avg_cost_per_slot, avg_cold_freq_per_slot, num_req_per_slot, num_req_per_slot_all);
             result_all_slot.add(i, result_per_slot);
         }
     }//end for
