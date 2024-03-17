@@ -53,7 +53,8 @@ main (int argc, char *argv[])
    LogComponentEnable ("MyAlgorithm", LOG_LEVEL_INFO);
    LogComponentEnable ("Zipf", LOG_LEVEL_INFO);
 
-   int slotNum = 72;//how many slot we want
+   CommandLine cmd;
+
    
 
    MyAlgorithm ma;
@@ -61,6 +62,19 @@ main (int argc, char *argv[])
    ma.loadTopo();
    ma.initFuncMap();
    ma.loadRequest();
+
+   int slotNum = 72;//how many slot we want
+
+   cmd.AddValue ("slot", "number of time slot", slotNum);
+
+   float beta = 0.5;
+
+   cmd.AddValue ("beta", "zipf beta", beta);
+
+   cmd.Parse (argc, argv);
+   ma.m_cfg.Beta = beta;
+   ma.m_cfg.SlotNum = slotNum;
+
 
    std::string fileName = "config/requests-" + std::to_string(ma.m_cfg.Beta) +".csv";
 
@@ -88,7 +102,7 @@ main (int argc, char *argv[])
 
         //time slot start from 1
         // for(int i = 1; i <= reqNumMap.size(); i++){
-        for(int i = 1; i <= slotNum; i++){
+        for(int i = 1; i <= ma.m_cfg.SlotNum; i++){
 
                 auto it = reqNumMap.find(i);
                 if(it == reqNumMap.end()){
