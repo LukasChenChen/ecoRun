@@ -1,0 +1,13 @@
+TopoName=config/selected-topo.csv
+RequestFile=config/sorted.csv
+CommCostPara=0.05
+MemCap=40000
+NodeNum=76
+Beta=1.5
+SlotNum=3
+ReduFactor=6
+Alpha=1
+cpuFreq=3
+enrgyPriceFile=config/energyprice.csv
+
+
