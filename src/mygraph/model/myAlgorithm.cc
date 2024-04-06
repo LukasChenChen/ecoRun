@@ -89,21 +89,21 @@ namespace ns3 {
                 NodeNum = stoi(line.substr(pos+1));
                 // std::cout<< "NodeNum " << NodeNum << std::endl;
             }
-            // else if (tmp_key == "Beta")
-            // {
-            //     Beta = stof(line.substr(pos+1));
-            //     // std::cout<< "Beta " << Beta << std::endl;
-            // }
+            else if (tmp_key == "Beta")
+            {
+                Beta = stof(line.substr(pos+1));
+                // std::cout<< "Beta " << Beta << std::endl;
+            }
             // else if (tmp_key == "SlotNum")
             // {
             //     SlotNum = stoi(line.substr(pos+1));
             //     // std::cout<< "SlotNum " << SlotNum << std::endl;
             // }
-            // else if (tmp_key == "ReduFactor")
-            // {
-            //     ReduFactor = stof(line.substr(pos+1));
-            //     // std::cout<< "ReduFactor " << ReduFactor << std::endl;
-            // }
+            else if (tmp_key == "ReduFactor")
+            {
+                ReduFactor = stof(line.substr(pos+1));
+                // std::cout<< "ReduFactor " << ReduFactor << std::endl;
+            }
             else if (tmp_key == "Alpha")
             {
                 Alpha = stof(line.substr(pos+1));
@@ -142,10 +142,10 @@ namespace ns3 {
     m_cfg.CommCostPara = CommCostPara;
     m_cfg.MemCap = MemCap;
     m_cfg.NodeNum = NodeNum;
-    // m_cfg.Beta =Beta;
-    // m_cfg.SlotNum =SlotNum;
-    // m_cfg.ReduFactor =ReduFactor;
-    m_cfg.Alpha =Alpha;
+    m_cfg.Beta =Beta;
+    m_cfg.SlotNum =SlotNum;
+    m_cfg.ReduFactor =ReduFactor;
+    // m_cfg.Alpha =Alpha;
     m_cfg.cpuFreq =cpuFreq;
     m_cfg.enrgyPriceFile = enrgyPriceFile;
     
@@ -197,16 +197,16 @@ void MyAlgorithm::readEnergyPrice(){
 
 void MyAlgorithm::initFuncMap(){
    
-    FunctionInfo fi = {35, 5.31, 55,30, 1600, 16};
+    FunctionInfo fi = {35, 5.31, 55,30, 3200, 16};
     m_funcInfoMap.add(1,fi);
 
-    fi = {63, 5.33, 158,30, 1800, 18};
+    fi = {63, 5.33, 158,30, 3600, 18};
     m_funcInfoMap.add(2,fi);
 
-    fi = {20, 5.34, 332, 30, 1600, 16};
+    fi = {20, 5.34, 332, 30, 3200, 16}; //PROCESSING TIME, COLD-START TIME, SIZE. LIFE TIME, SWICHTING COST, POWER}
     m_funcInfoMap.add(3,fi);
 
-    fi = {2076, 4.89, 92, 30, 1500, 15};
+    fi = {2076, 4.89, 92, 30, 3000, 15};
     m_funcInfoMap.add(4,fi);
 }
   
@@ -348,14 +348,20 @@ void MyAlgorithm::loadRequest(){
             m_req_num.insert({ rowNum/2 ,reqNumMap});
 
             rowNum++;
+
+            NS_LOG_INFO("-----total slot num-----" << count);
            
         }
     }
+
+
+    
 
     myfile.close();
 }
 
 //given the num_values -> node num, aplha, and max_num -> num of requests/num of nodes
+//alpha is actually beta,
 std::map<int, int> MyAlgorithm::genZipfNum(int num_values, float alpha, int max_num){
   NS_LOG_FUNCTION("this");
 //   NS_LOG_INFO("num_values " << num_values);
@@ -1108,9 +1114,13 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
 
 
     //add some new variables for every slot
+    float avg_switchingcost_per_slot = 0;
+    float avg_commu_per_slot = 0;
+    float avg_running_per_slot = 0;
     float avg_cost_per_slot = 0;
     float avg_cold_freq_per_slot = 0;
     float num_req_per_slot = 0;
+    float num_req_per_slot_all = 0;
 
     ResultAllSlot result_all_slot = {};
 
@@ -1121,11 +1131,17 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
             // Requests rs = it_map->second;
 
             //print for each time slot here < time slot index, avg energy cost, cold-start freq.
+            avg_switchingcost_per_slot = 0;
+            avg_commu_per_slot = 0;
+            avg_running_per_slot = 0;
             avg_cost_per_slot = 0;
             avg_cold_freq_per_slot = 0;
             num_req_per_slot = 0;
+            num_req_per_slot_all=0;
 
             for(auto it = it_map->second.rs.begin(); it != it_map->second.rs.end(); it++){
+
+                num_req_per_slot_all++;
                 //skip if unserved
                 if((*it).served == false){
                     continue;
@@ -1134,6 +1150,9 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
                 NS_LOG_LOGIC("request served");
 
                 m_served_req_num += 1;
+
+                //calculate the result for each time slot 
+                num_req_per_slot++;
                 
                 result.push_back(i);
                 result.push_back(float((*it).id));
@@ -1142,11 +1161,12 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
 
                 float dist = distance((*it).ingress.id, (*it).deployNode.id);
 
-                commCost = dist * m_cfg.CommCostPara * (*it).traffic;
+                commCost = dist * m_cfg.CommCostPara * (*it).traffic/6; //per million in USD
 
                 NS_LOG_DEBUG("dist "<<dist<< " commCost " << commCost);
 
                 // NS_LOG_ERROR(" dist " << dist);
+                avg_commu_per_slot += commCost;
 
                 totalCommCost += commCost;
 
@@ -1154,19 +1174,23 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
 
                 singleCost += commCost;
 
-                runCost = getRunCost((*it).function.type, (*it).arriveTime);
+                runCost = getRunCost((*it).function.type, (*it).arriveTime)/6; //per million in USD
                 result.push_back(runCost);
 
                 NS_LOG_DEBUG("runcost " << runCost);
                 singleCost += runCost;
 
+                avg_running_per_slot += runCost;
+
                 totalRunCost += runCost;
 
                 if((*it).isColdStart == true){
-                    instanCost = getInstanCost((*it).deployNode.id, (*it).function.type);
+                    instanCost = getInstanCost((*it).deployNode.id, (*it).function.type)/6; //per million in USD
                     result.push_back(instanCost);
                     result.push_back(1.0);
                     singleCost += instanCost;
+
+                    avg_switchingcost_per_slot += instanCost;
 
                     totalInstanCost += instanCost;
 
@@ -1190,15 +1214,16 @@ void MyAlgorithm::printResult(std::string filename, bool verbose){
                 result.clear();
                 singleCost = 0;//total cost for one request
 
-                //calculate the result for each time slot 
-                num_req_per_slot++;
             }//end iterate over the time slot
-
+            
+            avg_switchingcost_per_slot = avg_switchingcost_per_slot/num_req_per_slot;//cost per 1 k request in USD
+            avg_commu_per_slot = avg_commu_per_slot/num_req_per_slot;//cost per 1 k request in USD
+            avg_running_per_slot = avg_running_per_slot/num_req_per_slot;//cost per 1 k request in USD
             avg_cost_per_slot = avg_cost_per_slot/num_req_per_slot;
             avg_cold_freq_per_slot = avg_cold_freq_per_slot/num_req_per_slot;
 
             ResultPerSlot result_per_slot;
-            result_per_slot.init(i, avg_cost_per_slot, avg_cold_freq_per_slot, num_req_per_slot);
+            result_per_slot.init(i,avg_switchingcost_per_slot, avg_commu_per_slot, avg_running_per_slot, avg_cost_per_slot, avg_cold_freq_per_slot, num_req_per_slot, num_req_per_slot_all);
             result_all_slot.add(i, result_per_slot);
         }
        

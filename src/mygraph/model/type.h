@@ -879,15 +879,23 @@ struct EnergyPrice{
 
 struct ResultPerSlot{
     int slot_index;
+    float avg_switchingcost_per_slot;
+    float avg_commu_per_slot;
+    float avg_running_per_slot;
     float avg_cost_per_slot;
     float avg_cold_freq_per_slot;
     float num_req_per_slot;
+    float num_req_per_slot_all;
 
-    void init(int i, float cost, float cold_freq, float num){
+    void init(int i, float switchingcost, float commu_per_slot, float running_per_slot,  float cost, float cold_freq, float num, float num_all){
         slot_index = i;
+        avg_switchingcost_per_slot = switchingcost;
+        avg_commu_per_slot = commu_per_slot;
+        avg_running_per_slot = running_per_slot;
         avg_cost_per_slot = cost;
         avg_cold_freq_per_slot = cold_freq;
         num_req_per_slot = num;
+        num_req_per_slot_all = num_all;
     }
 
 };

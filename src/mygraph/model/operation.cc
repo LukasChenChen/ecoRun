@@ -61,7 +61,7 @@ void write_result_title(std::string filename){
     outfile.open(filename, std::ofstream::app);//append mode
 
 
-    outfile <<"coldNum"<< ","<< "servedNum"<< ","<< "totalNum"<< "," <<"coldfreq"<< ","<<"avgcommcost"<< "," << "avginstancost" << ","<< "avgruncost"<<","<<"avgcost"<<std::endl;
+    outfile <<"coldNum"<< ","<< "servedNum"<< ","<< "totalNum"<< "," <<"coldfreq"<< ","<<"avgcommcost"<< "," << "avginswitchcost" << ","<< "avgruncost"<<","<<"avgcost"<<std::endl;
 
     outfile.close();
 
@@ -204,11 +204,11 @@ void printResultPerSlot(std::string filename, ResultAllSlot result_all_slot){
     outfile.open(filename, std::ofstream::app);//append mode
     if (outfile.is_open())
     {  
-
+        outfile <<"timeslot" <<"," << "switchingcost" << ","<< "commucost" <<","<<"runningcost"<<"," <<"avgcost" << "," << "coldfreq" <<","<<"req_count" <<","<<"req_total" <<"," <<"acceptance"<< std::endl;
         for(auto it = result_all_slot.results.begin(); it != result_all_slot.results.end(); it++){
 
-       
-            outfile << "timeslot"<< it->first << "," << it->second.avg_cost_per_slot << "," << it->second.avg_cold_freq_per_slot<<","<<it->second.num_req_per_slot;
+           
+            outfile << it->first << ","<< it->second.avg_switchingcost_per_slot<< "," << it->second.avg_commu_per_slot<< ","  << it->second.avg_running_per_slot << "," << it->second.avg_cost_per_slot << "," << it->second.avg_cold_freq_per_slot<<","<<it->second.num_req_per_slot <<","<<it->second.num_req_per_slot_all<<"," <<100*(it->second.num_req_per_slot)/(it->second.num_req_per_slot_all);
         
             outfile<<std::endl;
         

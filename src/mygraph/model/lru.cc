@@ -185,16 +185,16 @@ void Lru::readEnergyPrice(){
   
 void Lru::initFuncMap(){
    
-    FunctionInfo fi = {35, 5.31, 55,30, 1600, 16};
+    FunctionInfo fi = {35, 5.31, 55,30, 3200, 16};
     m_funcInfoMap.add(1,fi);
 
-    fi = {63, 5.33, 158,30, 1800, 18};
+    fi = {63, 5.33, 158,30, 3600, 18};
     m_funcInfoMap.add(2,fi);
 
-    fi = {20, 5.34, 332, 30, 1600, 16};
+    fi = {20, 5.34, 332, 30, 3200, 16};
     m_funcInfoMap.add(3,fi);
 
-    fi = {2076, 4.89, 92, 30, 1500, 15};
+    fi = {2076, 4.89, 92, 30, 3000, 15};
     m_funcInfoMap.add(4,fi);
 }
   
@@ -888,13 +888,35 @@ void Lru::printResult(std::string filename, bool verbose){
     float totalInstanCost = 0;
     float totalRunCost = 0;
 
+    //add some new variables for every slot
+    float avg_switchingcost_per_slot = 0;
+    float avg_commu_per_slot = 0;
+    float avg_running_per_slot = 0;
+    float avg_cost_per_slot = 0;
+    float avg_cold_freq_per_slot = 0;
+    float num_req_per_slot = 0;
+    float num_req_per_slot_all = 0;
+
+    ResultAllSlot result_all_slot = {};
+
 
     for(int i=1; i<= m_request_map.size(); i++){
         if(m_request_map.rsMap.find(i) != m_request_map.rsMap.end()){
             auto it_map = m_request_map.rsMap.find(i);
             // Requests rs = it_map->second;
 
+            //print for each time slot here < time slot index, avg energy cost, cold-start freq.
+            avg_switchingcost_per_slot = 0;
+            avg_commu_per_slot = 0;
+            avg_running_per_slot = 0;
+            avg_cost_per_slot = 0;
+            avg_cold_freq_per_slot = 0;
+            num_req_per_slot = 0;
+            num_req_per_slot_all=0;
+
             for(auto it = it_map->second.rs.begin(); it != it_map->second.rs.end(); it++){
+
+                num_req_per_slot_all++;
                 //skip if unserved
                 if((*it).served == false){
                     continue;
@@ -903,6 +925,9 @@ void Lru::printResult(std::string filename, bool verbose){
                 NS_LOG_LOGIC("request served");
 
                 m_served_req_num += 1;
+
+                //calculate the result for each time slot 
+                num_req_per_slot++;
                 
                 result.push_back(i);
                 result.push_back(float((*it).id));
@@ -911,9 +936,10 @@ void Lru::printResult(std::string filename, bool verbose){
 
                 float dist = distance((*it).ingress.id, (*it).deployNode.id);
 
-                commCost = dist * m_cfg.CommCostPara * (*it).traffic;
+                commCost = dist * m_cfg.CommCostPara * (*it).traffic/6; //per million in USD
 
                 // NS_LOG_ERROR(" dist " << dist);
+                avg_commu_per_slot += commCost;
 
                 totalCommCost += commCost;
 
@@ -921,21 +947,27 @@ void Lru::printResult(std::string filename, bool verbose){
 
                 singleCost += commCost;
 
-                runCost = getRunCost((*it).function.type, (*it).arriveTime);
+                runCost = getRunCost((*it).function.type, (*it).arriveTime)/6; //per million in USD
                 result.push_back(runCost);
                 singleCost += runCost;
+
+                avg_running_per_slot += runCost;
 
                 totalRunCost += runCost;
 
                 if((*it).isColdStart == true){
-                    instanCost = getInstanCost((*it).deployNode.id, (*it).function.type);
+                    instanCost = getInstanCost((*it).deployNode.id, (*it).function.type)/6; //per million in USD
                     result.push_back(instanCost);
                     result.push_back(1.0);
                     singleCost += instanCost;
 
                     totalInstanCost += instanCost;
 
+                    avg_switchingcost_per_slot += instanCost;
+
                     m_cold_req_num++;
+
+                    avg_cold_freq_per_slot++;
 
                 }else{
                     
@@ -944,6 +976,9 @@ void Lru::printResult(std::string filename, bool verbose){
                 }
                 result.push_back(singleCost);
                 avg_cost += singleCost;
+
+                avg_cost_per_slot += singleCost;
+
                 if(verbose == true){
                     write_vector_file(filename, result);
                 }
@@ -951,8 +986,21 @@ void Lru::printResult(std::string filename, bool verbose){
                 result.clear();
                 singleCost = 0;//total cost for one request
             }
+            
+            avg_switchingcost_per_slot = avg_switchingcost_per_slot/num_req_per_slot;
+            avg_commu_per_slot = avg_commu_per_slot/num_req_per_slot;//cost per 1 k request in USD
+            avg_running_per_slot = avg_running_per_slot/num_req_per_slot;//cost per 1 k request in USD
+            avg_cost_per_slot = avg_cost_per_slot/num_req_per_slot;
+            avg_cold_freq_per_slot = avg_cold_freq_per_slot/num_req_per_slot;
+
+            ResultPerSlot result_per_slot;
+            result_per_slot.init(i,avg_switchingcost_per_slot, avg_commu_per_slot, avg_running_per_slot, avg_cost_per_slot, avg_cold_freq_per_slot, num_req_per_slot, num_req_per_slot_all);
+            result_all_slot.add(i, result_per_slot);
         }
     }//end for
+
+    //print for each time slot first
+    printResultPerSlot(filename, result_all_slot);
 
     //log total numbers:
     write_result_title(filename);
