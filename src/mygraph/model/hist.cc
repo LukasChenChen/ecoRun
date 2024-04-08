@@ -19,7 +19,7 @@ Everything add to m_afs, the priority will be refreshed, the m_clock and m_funct
 
 namespace ns3 {
     //the lifetime left for function
-   int lifeTimeHist_G = 29;
+   int lifeTimeHist_G = 30;
 
   NS_LOG_COMPONENT_DEFINE ("Hist");
 
@@ -612,7 +612,7 @@ Function Hist::getIdleFunction(int phynodeID, int funcType, int &index){
 void Hist::placeToNeighbour(Request &r, Function function, int index, int phyNodeID){
     NS_LOG_FUNCTION(this);
     //TODO: use this or not
-    function.activeLifeTime(lifeTimeHist_G);
+    // function.activeLifeTime(lifeTimeHist_G);
     
     //put the function in active list
     m_afs.add(function, phyNodeID, m_functionfreq, m_clock);
@@ -777,7 +777,7 @@ void Hist::createToCurrent(Request &r){
 void Hist::placeToCurrent(Request &r, Function f, int index){
     NS_LOG_FUNCTION(this);
     //renew the lifetime
-    f.activeLifeTime(lifeTimeHist_G);
+    // f.activeLifeTime(lifeTimeHist_G);
 
     m_afs.add(f, r.ingress.id, m_functionfreq, m_clock);
 

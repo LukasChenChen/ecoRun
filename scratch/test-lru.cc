@@ -46,7 +46,7 @@ main (int argc, char *argv[])
 
    cmd.Parse (argc, argv);
 
-   LogComponentEnable ("Lru", LOG_LEVEL_FUNCTION);
+   LogComponentEnable ("Lru", LOG_LEVEL_WARN);
    LogComponentEnable ("Zipf", LOG_LEVEL_ERROR);
    LogComponentEnable ("network_controller", LOG_LEVEL_INFO);
    LogComponentEnable ("serverless_server", LOG_LEVEL_ERROR);
@@ -58,12 +58,12 @@ main (int argc, char *argv[])
    if(enable_simulation){
 
    //length of slot, number of time slot
-   lru.genTraffic(1, 30);
+   // lru.genTraffic(1, 30);
    
-   Simulator::Stop (Seconds (30 * 1));
+   // Simulator::Stop (Seconds (30 * 1));
 
-   Simulator::Run ();
+   // Simulator::Run ();
 
-   Simulator::Destroy ();
+   // Simulator::Destroy ();
    }
 }

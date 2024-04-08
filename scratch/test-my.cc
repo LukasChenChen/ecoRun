@@ -28,7 +28,7 @@ main (int argc, char *argv[])
 
    bool verbose = false;
 
-   float alpha = 0.05;
+   // float alpha = 0.05;
 
    int slotnum = 1;
 
@@ -38,7 +38,7 @@ main (int argc, char *argv[])
 
    cmd.AddValue ("slotnum", "number of slot used", slotnum);
 
-   cmd.AddValue ("alpha", "alpha parameter", alpha);
+   // cmd.AddValue ("alpha", "alpha parameter", alpha);
 
    cmd.AddValue ("simu", "do simulation", enable_simulation);
 
@@ -46,7 +46,7 @@ main (int argc, char *argv[])
 
    cmd.Parse (argc, argv);
 
-   LogComponentEnable ("MyAlgorithm", LOG_LEVEL_INFO);
+   LogComponentEnable ("MyAlgorithm", LOG_LEVEL_ERROR);
    LogComponentEnable ("Zipf", LOG_LEVEL_ERROR);
    LogComponentEnable ("network_controller", LOG_LEVEL_ERROR);
    LogComponentEnable ("serverless_server", LOG_LEVEL_ERROR);
@@ -54,7 +54,7 @@ main (int argc, char *argv[])
 
    MyAlgorithm ma;
 
-   ma.scheduleRequests(beta, reduFactor, verbose, alpha, slotnum);
+   ma.scheduleRequests(beta, reduFactor, verbose, slotnum);
    
 
    if(enable_simulation){

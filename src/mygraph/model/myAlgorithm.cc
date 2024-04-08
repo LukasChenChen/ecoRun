@@ -104,11 +104,11 @@ namespace ns3 {
                 ReduFactor = stof(line.substr(pos+1));
                 // std::cout<< "ReduFactor " << ReduFactor << std::endl;
             }
-            else if (tmp_key == "Alpha")
-            {
-                Alpha = stof(line.substr(pos+1));
-                // std::cout<< "Alpha " << Alpha << std::endl;
-            }
+            // else if (tmp_key == "Alpha")
+            // {
+            //     Alpha = stof(line.substr(pos+1));
+            //     // std::cout<< "Alpha " << Alpha << std::endl;
+            // }
             else if (tmp_key == "cpuFreq")
             {
                 cpuFreq = stof(line.substr(pos+1));
@@ -719,7 +719,7 @@ void MyAlgorithm::createToCurrent(Request &r){
                     m_topo.update("add", r.ingress.id, f.size);
                 }
             
-            //keep check the memory, if sufficient
+                //keep check the memory, if sufficient
                 if (r.function.size <= m_topo.get(r.ingress.id).mem){
 
               
@@ -743,18 +743,17 @@ void MyAlgorithm::createToCurrent(Request &r){
                     return;
 
                 }
-            //no space to delete
+                 //no space to delete
                 if (succFlag == false){
 
-                return;
+                    return;
+                }
+          
+            else{
+                    return;
                 }
             }
-            else{
-                return;
-            }
            
-           
-
         }//end while
     }//end if
     else{
@@ -1029,6 +1028,8 @@ void MyAlgorithm::deployRequests(){
         updateCache();
 
         NS_LOG_INFO("Cache size " << m_cm.size());
+
+        printMem();
 
 
     }//end for
@@ -1374,12 +1375,12 @@ void MyAlgorithm::genTraffic(int time_slot, int time_slot_num){
 
 }
 
-void MyAlgorithm::scheduleRequests(float beta_input, float reduFactor_input, bool verbose, float alpha, int slotnum){
+void MyAlgorithm::scheduleRequests(float beta_input, float reduFactor_input, bool verbose, int slotnum){
     loadConfig("config/config.txt");
 
     m_cfg.Beta = beta_input;
     m_cfg.ReduFactor = reduFactor_input;
-    m_cfg.Alpha = alpha;
+    // m_cfg.Alpha = alpha;
     m_cfg.SlotNum = slotnum;
 
 
@@ -1425,5 +1426,16 @@ void MyAlgorithm::scheduleRequests(float beta_input, float reduFactor_input, boo
     // genTraffic(1, 30);
 }
 
+//print memory left in topo
+void MyAlgorithm::printMem(){
+   float total_mem = 0;
+
+   for(auto it = m_topo.m.begin(); it != m_topo.m.end(); it++){
+      total_mem += it->second.mem;
+   }
+
+   NS_LOG_WARN("Total memory left in topo: " << total_mem);
+
+}
 
 }//end ns3

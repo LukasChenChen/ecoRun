@@ -16,7 +16,11 @@ struct FunctionFreq{
         auto it = m.find(funcType);
         if(it == m.end()){
             return 0;
-        }else{
+        }
+        else if(it->second < 0){
+            return 0;
+        }
+        else{
             return it->second;
         }
     }
@@ -341,6 +345,8 @@ struct Requests {
             }
             
         }
+        r.id = -1;
+        return false;
     }
 };
 

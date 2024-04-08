@@ -841,6 +841,8 @@ void Lru::deployRequests(){
 
         NS_LOG_INFO("Cache size " << m_cm.size());
 
+        printMem();
+
 
     }//end for
 
@@ -1185,6 +1187,18 @@ void Lru::scheduleRequests(float beta_input, float reduFactor_input, bool verbos
     NS_LOG_INFO("Total Request Num << " << m_total_req_num);
 
     // genTraffic(1, 30);
+}
+
+//print memory left in topo
+void Lru::printMem(){
+   float total_mem = 0;
+
+   for(auto it = m_topo.m.begin(); it != m_topo.m.end(); it++){
+      total_mem += it->second.mem;
+   }
+
+   NS_LOG_WARN("Total memory left in topo: " << total_mem);
+
 }
 
 }//end ns3

@@ -1,7 +1,7 @@
 TopoName=config/selected-topo.csv
 RequestFile=config/top4_d1.csv
-CommCostPara=1
-MemCap=1000
+CommCostPara=0.1
+MemCap=4000
 NodeNum=76
 cpuFreq=3
 enrgyPriceFile=config/energyprice.csv

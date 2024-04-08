@@ -76,6 +76,8 @@ public:
 
   void readEnergyPrice();
 
+  void printMem();
+
 
   ServerlessConfig m_cfg;
 
