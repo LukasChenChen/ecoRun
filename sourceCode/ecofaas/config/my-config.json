@@ -1,16 +1,15 @@
 {	
     "TopoName": "./config/pi_nodes.csv",
-    "RequestFile": "./config/sorted.csv",
+    "RequestFile": "./config/top4_d1.csv",
     "SchedulerName": "my-scheduler",
-    "LatencyPara": 0.000003336,
     "MemCap": 1000,
     "NodeNum": 10,
-    "Beta": 1.5,
+    "Beta": 0.5,
     "SlotNum": 30,
     "ReduFactor": 10000,
     "Token": "local",
-    "Alpha": 0.01,
-    "CommCostPara": 1,
+    "CommCostPara": 0.1,
     "Testbed": 0,
-    "CpuFreq": 3.0
+    "CpuFreq": 3.0,
+    "EnrgyPriceFile": "config/energyprice.csv",
 }
