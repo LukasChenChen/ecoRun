@@ -559,6 +559,7 @@ func loadEnergyPrice(file string){
 
         rec, err := csvReader.Read()
         if count == 0{
+            count++
             continue
         }
 
@@ -582,7 +583,7 @@ func loadEnergyPrice(file string){
 
     }
 
-    log.Println("energy price %d entries", price_v_G.size())
+    log.Println("energy price", price_v_G.size(), "entries")
 
 }
 
@@ -618,7 +619,7 @@ func calcResult(requestPtr *Request, timeSlot int)(bool, []string){
 
     result = append(result, fmt.Sprintf("%.2f", commCost))
 
-    runCost = getRunCost(timeSlot, requestPtr.Function.Type)
+    runCost = getRunCost(timeSlot, requestPtr.Function.Type)/6 //per million in USD
 
     total_runCost_G += runCost
 
@@ -630,7 +631,7 @@ func calcResult(requestPtr *Request, timeSlot int)(bool, []string){
 
         m_cold_req_num_G += 1
 
-        instanCost := getInstanCost(requestPtr.Function.Type)
+        instanCost := getInstanCost(requestPtr.Function.Type)/6 //per million in USD
 
         singleCost += instanCost
 

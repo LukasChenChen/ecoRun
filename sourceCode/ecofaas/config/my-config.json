@@ -1,5 +1,5 @@
 {	
-    "TopoName": "./config/pi_nodes.csv",
+    "TopoName": "./config/selected-topo.csv",
     "RequestFile": "./config/top4_d1.csv",
     "SchedulerName": "my-scheduler",
     "MemCap": 1000,
@@ -11,5 +11,5 @@
     "CommCostPara": 0.1,
     "Testbed": 0,
     "CpuFreq": 3.0,
-    "EnrgyPriceFile": "config/energyprice.csv",
+    "EnergyPriceFile": "./config/energyprice.csv"
 }

@@ -91,8 +91,6 @@ func main() {
 	printResult("result.csv")
     
 
-	
-
     if config_G.Testbed == 1{
 	    signalChan := make(chan os.Signal, 1)
 	    signal.Notify(signalChan, syscall.SIGINT, syscall.SIGTERM)
@@ -108,6 +106,8 @@ func main() {
     }
     
 	file.Close()
+
+	log.Printf("-------------Programm finish---------------")
 }
 
 

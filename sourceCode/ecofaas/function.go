@@ -66,8 +66,8 @@ var(
 		Scheduler:      "my-scheduler",
 		Image:          python,
         Port:           container_port,
-		Size:           331.11,
-		Type:           332,
+		Size:           332,
+		Type:           3,
 		// ColdStartTime:  5.34,   //[1.7,4.5]
 		// ProcessTime:    0.202,  //[2,6.5]
 		Clock:          0,
