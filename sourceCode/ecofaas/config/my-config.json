@@ -2,7 +2,7 @@
     "TopoName": "./config/selected-topo.csv",
     "RequestFile": "./config/top4_d1.csv",
     "SchedulerName": "my-scheduler",
-    "MemCap": 1000,
+    "MemCap": 500,
     "NodeNum": 10,
     "Beta": 0.5,
     "SlotNum": 30,

@@ -291,6 +291,9 @@ func createToCurrent(requestPtr *Request, i int){
                 if succFlag == false {
                     return
                 }
+                
+            } else{
+                return
             }
         }
 

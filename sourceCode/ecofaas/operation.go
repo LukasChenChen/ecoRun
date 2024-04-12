@@ -680,6 +680,9 @@ func printResult(filename string){
     }
 
     for i := 0; i < config_G.SlotNum; i++{
+        if i==0 {
+            continue   //ignore first round because all cold start
+        }
         requests, found := requestsMap_G.get(i)
 
         if found == false{
@@ -704,7 +707,7 @@ func printResult(filename string){
     
     }
 
-    finaltitle := []string{"coldnum","servednum","totalnum","coldfreq","commcost","instancost","latencycost","runcost","avgcost"}
+    finaltitle := []string{"coldnum","servednum","totalnum","coldfreq","commcost","instanco","runcost","avgcost"}
     csvwriter.Write(finaltitle)
     csvwriter.Flush()
 
@@ -717,7 +720,7 @@ func printResult(filename string){
     numbers = append(numbers, fmt.Sprintf("%.2f", coldstartfreq))
     numbers = append(numbers, fmt.Sprintf("%.2f", total_commCost_G/float64(m_served_req_num_G)))
     numbers = append(numbers, fmt.Sprintf("%.2f",total_instanCost_G/float64(m_served_req_num_G)))
-    numbers = append(numbers, fmt.Sprintf("%.2f", (total_instanCost_G+total_commCost_G)/float64(m_served_req_num_G)))
+    // numbers = append(numbers, fmt.Sprintf("%.2f", (total_instanCost_G+total_commCost_G)/float64(m_served_req_num_G)))
     numbers = append(numbers, fmt.Sprintf("%.2f", total_runCost_G/float64(m_served_req_num_G)))
 
     numbers = append(numbers, fmt.Sprintf("%.2f", total_avgCost_G/float64(m_served_req_num_G)))
