@@ -1,10 +1,10 @@
 package main
 
 var(
-    web_image = "cocc/web:v1.0"
-	resizer_image = "cocc/resizer:v1.2"
-	checkout_image = "cocc/checkout:v1.3"
-	recognition_image = "cocc/yolo:v1.1" //yolo
+	Nginx = "nginx"
+	ubuntu = "ubuntu"
+	python = "python"
+	debian = "debian:bullseye"
 	container_port  = 3333
 
 	hello_world = Function{
@@ -14,8 +14,8 @@ var(
         Port:           8080,
 		Size:           500,
 		Type:           1,
-		ColdStartTime:  100,
-		ProcessTime:    50,
+		// ColdStartTime:  100,
+		// ProcessTime:    50,
 		Clock:          0,
 		lastUseTime:    0,
 	}
@@ -26,7 +26,7 @@ var(
         Port:           8080,
 		Size:           500,
 		Type:           2,
-		ProcessTime:    100,
+		// ProcessTime:    100,
 		Clock:          0,
 		lastUseTime:    0,
 	}
@@ -34,53 +34,61 @@ var(
 	container_1 = Function{
 		ApiVersion:     "serving.knative.dev/v1",
 		Scheduler:      "my-scheduler",
-		Image:          web_image,
+		Image:          Nginx,
         Port:           container_port,
-		Size:           55.85,
+		Size:           55,
 		Type:           1,
-		ColdStartTime:  5.32,
-		ProcessTime:    0.055,
+		// ColdStartTime:  5.32,
+		// ProcessTime:    0.055,
 		Clock:          0,
 		lastUseTime:    0,
+		SwitchingCost:  3200,
+		Power:          16,
 	}
 
 	container_2 = Function{
 		ApiVersion:     "serving.knative.dev/v1",
 		Scheduler:      "my-scheduler",
-		Image:          resizer_image,
+		Image:          ubuntu,
         Port:           container_port,
-		Size:           158.94,
+		Size:           158,
 		Type:           2,
-		ColdStartTime:  5.33,
-		ProcessTime:    0.063,
+		// ColdStartTime:  5.33,
+		// ProcessTime:    0.063,
 		Clock:          0,
 		lastUseTime:    0,
+		SwitchingCost:  3600,
+		Power:          18,
 	}
 
 	container_3 = Function{
 		ApiVersion:     "serving.knative.dev/v1",
 		Scheduler:      "my-scheduler",
-		Image:          checkout_image,
+		Image:          python,
         Port:           container_port,
-		Size:           331.11,
+		Size:           332,
 		Type:           3,
-		ColdStartTime:  5.34,   //[1.7,4.5]
-		ProcessTime:    0.202,  //[2,6.5]
+		// ColdStartTime:  5.34,   //[1.7,4.5]
+		// ProcessTime:    0.202,  //[2,6.5]
 		Clock:          0,
 		lastUseTime:    0,
+		SwitchingCost:  3200,
+		Power:          16,
 	}
 
 	container_4 = Function{
 		ApiVersion:     "serving.knative.dev/v1",
 		Scheduler:      "my-scheduler",
-		Image:          recognition_image,
+		Image:          debian,
         Port:           container_port,
-		Size:           91.77,
+		Size:           92,
 		Type:           4,
-		ColdStartTime:  4.89,   //[1.7,4.5]
-		ProcessTime:    2.08,  //[2,6.5]
+		// ColdStartTime:  4.89,   //[1.7,4.5]
+		// ProcessTime:    2.08,  //[2,6.5]
 		Clock:          0,
 		lastUseTime:    0,
+		SwitchingCost:  3000,
+		Power:          15,
 	}
 
 	// container_5 = Function{

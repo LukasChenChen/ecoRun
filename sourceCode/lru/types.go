@@ -178,12 +178,14 @@ type Function struct {
 	Port           int
 	Size           float64
 	Type           int      //the type of the container, from 1-20 in our case
-	ColdStartTime  float64
-	ProcessTime    float64 
+	// ColdStartTime  float64
+	// ProcessTime    float64 
 	Clock          float64
 	Priority       float64
 	PhyNode        PhyNode
 	lastUseTime    int
+	SwitchingCost  float64
+	Power          float64
 }
 
 //init the function, name is "type-count_G, such as 1-166"
@@ -195,17 +197,17 @@ func (f *Function) init(phyNode PhyNode){
 	f.PhyNode = phyNode
 }
 
-func (f *Function) activePriority(){
-	freq := functionfreq_G.get(f.Type)
-	f.Clock = clock_G
-	f.Priority = f.Clock + (float64(freq) * f.ColdStartTime)/(f.Size/1000)
-}
+// func (f *Function) activePriority(){
+// 	freq := functionfreq_G.get(f.Type)
+// 	f.Clock = clock_G
+// 	f.Priority = f.Clock + (float64(freq) * f.ColdStartTime)/(f.Size/1000)
+// }
 
 //if cache do not use current clock
-func (f *Function) cachePriority(){
-	freq := functionfreq_G.get(f.Type)
-	f.Priority = f.Clock + (float64(freq) * f.ColdStartTime)/(f.Size/1000) //GB unit
-}
+// func (f *Function) cachePriority(){
+// 	freq := functionfreq_G.get(f.Type)
+// 	f.Priority = f.Clock + (float64(freq) * f.ColdStartTime)/(f.Size/1000) //GB unit
+// }
 
 func (f *Function) showPriority(){
 	log.Printf("function %s priority : %f",  f.Name, f.Priority)
@@ -245,17 +247,17 @@ type Config struct {
     TopoName      string   `json:"TopoName"`
     RequestFile   string   `json:"RequestFile"`
 	SchedulerName string   `json:"SchedulerName"`
-	LatencyPara   float64  `json:"LatencyPara"`
+	// LatencyPara   float64  `json:"LatencyPara"`
 	MemCap        float64  `json:"MemCap"`
 	NodeNum       int      `json:"NodeNum"`
 	Beta          float64  `json:"Beta"`   //the parameter for zipf distribution
 	SlotNum       int      `json:"SlotNum"`  //the time slot to run
 	ReduFactor    float64  `json:"ReduFactor"`  //factor to reduce the request num
 	Token         string   `json:"Token"`  //token get from k8s
-	Alpha         float64  `json:"Alpha"`
+	// Alpha         float64  `json:"Alpha"`
 	CommCostPara  float64  `json:"CommCostPara"`
 	Testbed       int      `json:"Testbed"`
-	CpuFreq       float64  `json:"CpuFreq"`
+	EnergyPriceFile string   `json:"EnergyPriceFile"`
  }
 
 type FunctionInfoMap struct{
@@ -285,6 +287,28 @@ func (fim *FunctionInfoMap) getSize(funcType int)  float64{
 	f_r, ok := fim.funcMap[funcType]
 	if ok {
 	    return f_r.Size
+	}else{
+       
+	    return 0
+	}
+}
+
+func (fim *FunctionInfoMap) getSwitchingCost(funcType int)  float64{
+
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.SwitchingCost
+	}else{
+       
+	    return 0
+	}
+}
+
+func (fim *FunctionInfoMap) getPower(funcType int)  float64{
+
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.Power
 	}else{
        
 	    return 0
@@ -411,7 +435,7 @@ func (c *Cache) find(functionName string) (int, error) {
 //add a function to the list, then sort it
 func (c *Cache)add(f Function){
     functionfreq_G.minus(f.Type)
-	f.cachePriority()
+	// f.cachePriority()
     c.FunctionList = append(c.FunctionList, f)
 	c.sortList()
 	//add to cache means not active any more
@@ -676,7 +700,7 @@ func (af *ActiveFunctions) add( Function Function, phyNodeID int){
 	}
 	
 	functionfreq_G.add(Function.Type)
-    Function.activePriority()
+    // Function.activePriority()
     nf, ok:= af.Map[phyNodeID]
 	if ok {
 	    (&nf).add(Function)
@@ -828,4 +852,52 @@ func (rm *RequestsMap) get(timeSlot int) ([]Request, bool) {
 		return r,false
 	}
 
+}
+
+func (rm *RequestsMap) assign(timeSlot int, requests []Request)  bool {
+
+	_, ok := rm.Map[timeSlot]
+
+	if ok {
+		var rs Requests 
+		rs.Requests = requests
+		rm.Map[timeSlot] = rs
+		return true
+	}else{
+		rm.Map = make(map[int]Requests)
+
+		var rs Requests 
+		rs.Requests = requests
+		rm.Map[timeSlot] = rs
+		return false
+	}
+
+
+}
+
+
+
+type EnergyPrice struct {
+	Price_v []float64
+}
+
+func (p *EnergyPrice) add(price float64){
+    v := p.Price_v
+	v = append(v, price)
+	p.Price_v = v
+	return
+}
+
+func (p *EnergyPrice) get(index int) float64{
+    //go index start at 0
+    if len(p.Price_v) > index - 1{
+      return p.Price_v[index]
+	}
+	return 0
+}
+
+func (p *EnergyPrice) size() int{
+    //go index start at 0
+   
+	return len(p.Price_v)
 }

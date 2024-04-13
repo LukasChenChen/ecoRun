@@ -23,6 +23,7 @@ var total_commCost_G   float64
 var total_runCost_G    float64
 var total_instanCost_G float64
 var total_avgCost_G    float64
+var r_traffic_G float64
 
 func initResult(){
     m_cold_req_num_G = 0.0
@@ -38,6 +39,8 @@ func initResult(){
     total_instanCost_G = 0.0
 
     total_avgCost_G = 0.0
+
+    r_traffic_G = 100
 }
 
 //Load the end points of k8s
@@ -84,17 +87,17 @@ func LoadConfig(fileName string){
     log.Println(config_G.TopoName)
     log.Println(config_G.RequestFile)
     log.Println(config_G.SchedulerName)
-    log.Println(config_G.LatencyPara)
+    // log.Println(config_G.LatencyPara)
     log.Println(config_G.MemCap)
     log.Println(config_G.NodeNum)
     log.Println(config_G.Beta)
     log.Println(config_G.SlotNum)
     log.Println(config_G.ReduFactor)
     log.Println(config_G.Token)
-    log.Println(config_G.Alpha)
+    // log.Println(config_G.Alpha)
     log.Println(config_G.CommCostPara)
     log.Println(config_G.Testbed)
-    log.Println("cpuFreq %f", config_G.CpuFreq)
+    log.Println(result.EnergyPriceFile)
 
     jsonFile.Close()
 }
@@ -265,7 +268,7 @@ func genRequest(ID int, FunctionID int, IngressID int, ArriveTime int) (Request,
         Ingress: ingress,
         ArriveTime: ArriveTime,
         Served: false,
-        LatencyPara: config_G.LatencyPara,
+        // LatencyPara: config_G.LatencyPara,
         IsColdStart: true,
     }
 
@@ -307,7 +310,7 @@ func loadTopo(topoFile string){
 		phynode.Lat, err= strconv.ParseFloat(rec[1], 64)
 		phynode.Long, err= strconv.ParseFloat(rec[2], 64)
         phynode.Mem = config_G.MemCap
-        phynode.cpuFreq = config_G.CpuFreq
+        // phynode.cpuFreq = config_G.CpuFreq
 		topo_G.Nodes = append(topo_G.Nodes, phynode)
 
     }
@@ -509,20 +512,81 @@ func getRequestsMapSum() int{
 }
 
 
-func getRunCost(nodeID int, funcType int) float64{
+func getEnergyPrice(timeSlot int) float64{
+    index := timeSlot % 24;
+    log.Printf("getEnergyPrice INDEX %d", index)
+    return price_v_G.get(index)
+}
 
-    cpuFreq := getCPU(nodeID)
+func getPower(funcType int) float64{
+    return functionInfoMap_G.getPower(funcType)
+}
 
-    size := getContainerSize(funcType)
+func getRunCost(timeSlot int, funcType int) float64{
 
-    runCost := float64(size)*cpuFreq*config_G.Alpha
+    price := getEnergyPrice(timeSlot)
+
+    power := getPower(funcType)
+
+    runCost := price*power
 
     return runCost
 
 }
 
+//read the energy price file
+func loadEnergyPrice(file string){
+
+    f, err := os.Open(file)
+    if err != nil {
+        log.Println("cannot find energy price file " + file)
+        log.Fatal(err)
+    }
+    log.Printf("Successfully Opened energy price file")
+    // remember to close the file at the end of the program
+    defer f.Close()
+
+    // read csv values using csv.Reader
+    csvReader := csv.NewReader(f)
+
+    count := 0
+
+    var p float64 
+
+	for {
+
+        rec, err := csvReader.Read()
+        if count == 0{
+            count++
+            continue
+        }
+
+        if err == io.EOF {
+            break
+        }
+        if err != nil {
+            log.Fatal(err)
+        }
+        
+        for j :=0; j < len(rec); j++{
+
+            p, err = strconv.ParseFloat(rec[j], 64)
+        
+            price_v_G.add(p)
+
+        }
+
+
+        count++
+
+    }
+
+    log.Println("energy price", price_v_G.size(), "entries")
+
+}
+
 //calculate result for each request
-func calcResult(requestPtr *Request)(bool, []string){
+func calcResult(requestPtr *Request, timeSlot int)(bool, []string){
     var result []string
 
     singleCost := float64(0)
@@ -544,7 +608,7 @@ func calcResult(requestPtr *Request)(bool, []string){
 
     dist := distance(requestPtr.Ingress, requestPtr.DeployNode, "K")
 
-    commCost = dist * config_G.CommCostPara
+    commCost = dist * config_G.CommCostPara * r_traffic_G/6   ////per million invocation in USD
 
     total_commCost_G += commCost
 
@@ -552,7 +616,7 @@ func calcResult(requestPtr *Request)(bool, []string){
 
     result = append(result, fmt.Sprintf("%.2f", commCost))
 
-    runCost = getRunCost(requestPtr.DeployNode.ID, requestPtr.Function.Type)
+    runCost = getRunCost(timeSlot, requestPtr.Function.Type)/6 //per million in USD
 
     total_runCost_G += runCost
 
@@ -564,7 +628,7 @@ func calcResult(requestPtr *Request)(bool, []string){
 
         m_cold_req_num_G += 1
 
-        instanCost := getInstanCost(requestPtr.DeployNode.ID, requestPtr.Function.Type)
+        instanCost := getInstanCost(requestPtr.Function.Type)/6 //per million in USD
 
         singleCost += instanCost
 
@@ -612,6 +676,9 @@ func printResult(filename string){
     }
 
     for i := 0; i < config_G.SlotNum; i++{
+        if i==0 {
+            continue   //ignore first round because all cold start
+        }
         requests, found := requestsMap_G.get(i)
 
         if found == false{
@@ -625,7 +692,7 @@ func printResult(filename string){
 
             requestPtr := &(requests[j])
 
-            succFlag, result := calcResult(requestPtr)
+            succFlag, result := calcResult(requestPtr, i)
             if succFlag == true {
                 // log.Printf("about to write in file")
                 csvwriter.Write(result)
@@ -636,7 +703,7 @@ func printResult(filename string){
     
     }
 
-    finaltitle := []string{"coldnum","servednum","totalnum","coldfreq","commcost","instancost","latencycost","runcost","avgcost"}
+    finaltitle := []string{"coldnum","servednum","totalnum","coldfreq","commcost","instancost","runcost","avgcost"}
     csvwriter.Write(finaltitle)
     csvwriter.Flush()
 
@@ -649,7 +716,7 @@ func printResult(filename string){
     numbers = append(numbers, fmt.Sprintf("%.2f", coldstartfreq))
     numbers = append(numbers, fmt.Sprintf("%.2f", total_commCost_G/float64(m_served_req_num_G)))
     numbers = append(numbers, fmt.Sprintf("%.2f",total_instanCost_G/float64(m_served_req_num_G)))
-    numbers = append(numbers, fmt.Sprintf("%.2f", (total_instanCost_G+total_commCost_G)/float64(m_served_req_num_G)))
+    // numbers = append(numbers, fmt.Sprintf("%.2f", (total_instanCost_G+total_commCost_G)/float64(m_served_req_num_G)))
     numbers = append(numbers, fmt.Sprintf("%.2f", total_runCost_G/float64(m_served_req_num_G)))
 
     numbers = append(numbers, fmt.Sprintf("%.2f", total_avgCost_G/float64(m_served_req_num_G)))
@@ -674,10 +741,10 @@ func printConfig(filename string){
         {"SlotNum", strconv.Itoa(config_G.SlotNum)}, 
         {"ReduFactor", fmt.Sprintf("%.3f", config_G.ReduFactor)}, 
         {"Token", config_G.Token}, 
-        {"Alpha", fmt.Sprintf("%.3f", config_G.Alpha)}, 
+        // {"Alpha", fmt.Sprintf("%.3f", config_G.Alpha)}, 
         {"CommCostPara", fmt.Sprintf("%.3f", config_G.CommCostPara)}, 
         {"Testbed", strconv.Itoa(config_G.Testbed)}, 
-        {"CpuFreq", fmt.Sprintf("%.3f",config_G.CpuFreq)}, 
+        // {"CpuFreq", fmt.Sprintf("%.3f",config_G.CpuFreq)}, 
         {" ", " "},
     }
 
