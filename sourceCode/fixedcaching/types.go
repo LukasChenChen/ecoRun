@@ -184,6 +184,8 @@ type Function struct {
 	Priority       float64
 	PhyNode        PhyNode
 	LifeTime       float64
+	SwitchingCost  float64
+	Power          float64
 }
 
 //init the function, name is "type-count_G, such as 1-166"
@@ -256,10 +258,9 @@ type Config struct {
 	SlotNum       int      `json:"SlotNum"`  //the time slot to run
 	ReduFactor    float64  `json:"ReduFactor"`  //factor to reduce the request num
 	Token         string   `json:"Token"`  //factor to reduce the request num
-	Alpha         float64  `json:"Alpha"`
 	CommCostPara  float64  `json:"CommCostPara"`
 	Testbed       int      `json:"Testbed"`
-	CpuFreq       float64  `json:"CpuFreq"`
+	EnergyPriceFile string   `json:"EnergyPriceFile"`
  }
 
  type FunctionInfoMap struct{
@@ -294,6 +295,30 @@ func (fim *FunctionInfoMap) getSize(funcType int)  float64{
 	    return 0
 	}
 }
+
+func (fim *FunctionInfoMap) getSwitchingCost(funcType int)  float64{
+
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.SwitchingCost
+	}else{
+       
+	    return 0
+	}
+}
+
+func (fim *FunctionInfoMap) getPower(funcType int)  float64{
+
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.Power
+	}else{
+       
+	    return 0
+	}
+}
+
+
 type Topology struct {
 	Nodes []PhyNode
 }
@@ -856,4 +881,50 @@ func (rm *RequestsMap) get(timeSlot int) ([]Request, bool) {
 		return r,false
 	}
 
+}
+
+func (rm *RequestsMap) assign(timeSlot int, requests []Request)  bool {
+
+	_, ok := rm.Map[timeSlot]
+
+	if ok {
+		var rs Requests 
+		rs.Requests = requests
+		rm.Map[timeSlot] = rs
+		return true
+	}else{
+		rm.Map = make(map[int]Requests)
+
+		var rs Requests 
+		rs.Requests = requests
+		rm.Map[timeSlot] = rs
+		return false
+	}
+
+
+}
+
+type EnergyPrice struct {
+	Price_v []float64
+}
+
+func (p *EnergyPrice) add(price float64){
+    v := p.Price_v
+	v = append(v, price)
+	p.Price_v = v
+	return
+}
+
+func (p *EnergyPrice) get(index int) float64{
+    //go index start at 0
+    if len(p.Price_v) > index - 1{
+      return p.Price_v[index]
+	}
+	return 0
+}
+
+func (p *EnergyPrice) size() int{
+    //go index start at 0
+   
+	return len(p.Price_v)
 }

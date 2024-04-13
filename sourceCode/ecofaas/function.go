@@ -4,7 +4,7 @@ var(
     Nginx = "nginx"
 	ubuntu = "ubuntu"
 	python = "python"
-	debian = "debian:bullseye" //yolo
+	debian = "debian:bullseye"
 	container_port  = 3333
 
 	hello_world = Function{

@@ -35,6 +35,10 @@ var requestCount_G int
 
 var requestsMap_G RequestsMap
 
+var functionInfoMap_G FunctionInfoMap
+
+var price_v_G EnergyPrice
+
 // log.SetLevel(log.DebugLevel)
 //add deploynode to request
 
@@ -151,9 +155,12 @@ func createToCurrent(requestPtr *Request, i int){
         createContainers(requestPtr)
     }
 
-        requestPtr.Function.init(requestPtr.Ingress) // create new request only one case, on the current node
+    //if memory not sufficient and this request prioirty is higher than the cached one
+    if requestPtr.Function.Size < topo_G.Nodes[requestPtr.Ingress.ID].Mem{
 
-        requestPtr.update(requestPtr.Function, requestPtr.Ingress, true)
+    requestPtr.Function.init(requestPtr.Ingress) // create new request only one case, on the current node
+
+    requestPtr.update(requestPtr.Function, requestPtr.Ingress, true)
 
     
 
@@ -161,7 +168,8 @@ func createToCurrent(requestPtr *Request, i int){
     activeFunctions_G.add(requestPtr.Function, requestPtr.Ingress.ID)
 
     updateTopo("minus", requestPtr.Ingress.ID, requestPtr.Function.Size)
-
+    
+    }
 
     return
 }
@@ -193,7 +201,7 @@ func  deployToNeighbour(ds DistSlice, requestPtr *Request) (bool){
 
     //ignore the first element, it is the current node
     for j := 1; j < len(ds.Slice); j= j+1{
-        if (ds.Slice[j].distance * config_G.LatencyPara < requestPtr.Function.ColdStartTime){
+        if (ds.Slice[j].distance * config_G.CommCostPara*r_traffic_G < requestPtr.Function.SwitchingCost){
             f, i := cacheMap_G.getIdleFunction(ds.Slice[j].PhyNodeID, requestPtr.Function.Type)
          
             if (i == -1){
@@ -352,22 +360,21 @@ func getCPU(nodeID int) float64{
 
 }
 
-func getInstanCost(nodeID int, funcType int) float64{
-    cpuFreq := getCPU(nodeID)
-    size := getContainerSize(funcType)
-    instanCost := float64(size/cpuFreq)
+func getInstanCost(funcType int) float64{
+    cost := functionInfoMap_G.getSwitchingCost(funcType)
+   
 
-    if cpuFreq == 0 {
-        log.Printf( "cpuFreq is 0....")
+    if cost == 0 {
+        log.Printf( "cant find switching cost for functype: %d", funcType)
         return 0
     }
     
-    return instanCost
+    return cost
 }
 
 
 //deploy request of one time interval
-func deployRequests(requests []Request){
+func deployRequests(timeslot int, requests []Request){
 
     for i := 0; i < len(requests); i++{
 
@@ -375,6 +382,8 @@ func deployRequests(requests []Request){
 
         deployRequest(requestPtr)
     }
+
+    requestsMap_G.assign(timeslot, requests)
 }
 
 //request finished, send it using json
@@ -422,6 +431,21 @@ func sendResults(requests []Request) {
     }
 }
 
+
+
+func initFuncMap(){
+    
+
+    functionInfoMap_G.add(1, container_1)
+
+    functionInfoMap_G.add(2, container_2)
+    
+    functionInfoMap_G.add(3, container_3)
+    
+    functionInfoMap_G.add(4, container_4)
+
+}
+
 //deploy all request
 func scheduleRequests(){
 
@@ -429,7 +453,9 @@ func scheduleRequests(){
 
     LoadConfig("./config/my-config.json")
 	loadTopo(config_G.TopoName)
+    loadEnergyPrice(config_G.EnergyPriceFile)
 	initGlobal()
+    initFuncMap()
     //the factor to reduce the request amolunt is 10000
 	genReqZipf(config_G.RequestFile, config_G.ReduFactor)
 
@@ -466,7 +492,7 @@ func scheduleRequests(){
             break
         }
     
-        deployRequests(requests)
+        deployRequests(i, requests)
         
         if config_G.Testbed == 1{
         //invoke sending http request
