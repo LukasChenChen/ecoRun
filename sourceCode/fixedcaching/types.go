@@ -580,7 +580,7 @@ func (cm *CacheMap) getLowestPriority(phyNodeID int) float64{
 	}
 }
 
-//delete the function with lowest priority
+//delete the function with lowest priority/lifetime
 func (cm *CacheMap) deleteLowFunction(phyNodeID int) (Function, bool) {
 	c := cm.Caches[phyNodeID]
 

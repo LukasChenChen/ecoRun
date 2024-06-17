@@ -149,26 +149,73 @@ func updateTopo(operator string, phyNodeID int, mem float64){
 //create new containers
 func createToCurrent(requestPtr *Request, i int){
     // log.Debug( "start createToCurrent...."
+    succFlag := true
 
-    if config_G.Testbed == 1{
+    var f Function
 
-        createContainers(requestPtr)
-    }
+    count := 0
 
     //if memory not sufficient and this request prioirty is higher than the cached one
-    if requestPtr.Function.Size < topo_G.Nodes[requestPtr.Ingress.ID].Mem{
+    if requestPtr.Function.Size > topo_G.Nodes[requestPtr.Ingress.ID].Mem{
 
-    requestPtr.Function.init(requestPtr.Ingress) // create new request only one case, on the current node
+        for count < 1000 {
 
-    requestPtr.update(requestPtr.Function, requestPtr.Ingress, true)
+            count++
+
+            f, succFlag = cacheMap_G.deleteLowFunction(requestPtr.Ingress.ID)
+
+            if succFlag == true{
+                if config_G.Testbed == 1{
+                    //If success, terminate the container
+                    termContainers(f)
+                }
+
+                updateTopo("add", requestPtr.Ingress.ID, requestPtr.Function.Size)
+
+            }
+
+            if requestPtr.Function.Size <= topo_G.Nodes[requestPtr.Ingress.ID].Mem{
+
+                if config_G.Testbed == 1{
+                    // call knative to create new containers, request is also updated here
+                    createContainers(requestPtr)
+                }
+
+                requestPtr.Function.init(requestPtr.Ingress) // create new request only one case, on the current node
+
+                requestPtr.update(requestPtr.Function, requestPtr.Ingress, true)
+            
+                //put it in the active list
+                activeFunctions_G.add(requestPtr.Function, requestPtr.Ingress.ID)
+            
+                updateTopo("minus", requestPtr.Ingress.ID, requestPtr.Function.Size)
+
+                return
+
+            }
+
+             //this means no more space to delete
+             if succFlag == false {
+                return
+            }
+        }//end for
 
     
+    }else{
 
-    //put it in the active list
-    activeFunctions_G.add(requestPtr.Function, requestPtr.Ingress.ID)
+        if config_G.Testbed == 1{
+            createContainers(requestPtr)
+        }
 
-    updateTopo("minus", requestPtr.Ingress.ID, requestPtr.Function.Size)
+        requestPtr.Function.init(requestPtr.Ingress) // create new request only one case, on the current node
+
+        requestPtr.update(requestPtr.Function, requestPtr.Ingress, true)
     
+        //put it in the active list
+        activeFunctions_G.add(requestPtr.Function, requestPtr.Ingress.ID)
+    
+        updateTopo("minus", requestPtr.Ingress.ID, requestPtr.Function.Size)
+
     }
 
     return

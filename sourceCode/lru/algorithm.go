@@ -87,7 +87,6 @@ func updateTopo(operator string, phyNodeID int, mem float64){
 func createToCurrent(requestPtr *Request, i int){
     // log.Debug( "start createToCurrent....")
 
-
     succFlag := true
 
     var f Function
