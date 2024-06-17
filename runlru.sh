@@ -1,2 +1,2 @@
- ./waf --run "scratch/test-lru --beta=0.5 --reduFactor=100 --simu=false --slotnum=1440"
+ ./waf --run "scratch/test-lru --beta=0.75 --reduFactor=100 --slotnum=100 --verbose=true"
 

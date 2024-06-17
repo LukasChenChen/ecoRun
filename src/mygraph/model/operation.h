@@ -19,6 +19,8 @@ void write_parameter(std::string filename, ServerlessConfig cfg);
 void print_parameter(ns3::ServerlessConfig cfg);
 
 void printResultPerSlot(std::string filename, ResultAllSlot result_all_slot);
+
+void write_request_title(std::string filename);
 } //end namespace ns3
 
 #endif /* OPERATION_H */

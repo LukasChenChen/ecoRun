@@ -38,8 +38,6 @@ main (int argc, char *argv[])
 
    cmd.AddValue ("slotnum", "number of slot used", slotnum);
 
-   cmd.AddValue ("simu", "do simulation", enable_simulation);
-
    cmd.AddValue ("verbose", "verbose, show the detailed cost", verbose);
 
    cmd.AddValue ("alpha", "alpha para", alpha);
@@ -54,16 +52,5 @@ main (int argc, char *argv[])
    FixedCaching fc;
 
    fc.scheduleRequests(beta, reduFactor, verbose, alpha, slotnum);
-
-   if(enable_simulation){
-
-   //length of slot, number of time slot
-   fc.genTraffic(1, 30);
-   
-   Simulator::Stop (Seconds (30 * 1));
-
-   Simulator::Run ();
-
-   Simulator::Destroy ();
-   }
+  
 }

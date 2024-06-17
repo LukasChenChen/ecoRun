@@ -919,6 +919,8 @@ void FixedCaching::printResult(std::string filename, bool verbose){
 
     ResultAllSlot result_all_slot = {};
 
+    write_request_title(filename);
+
 
     for(int i=1; i<= m_request_map.size(); i++){
         if(m_request_map.rsMap.find(i) != m_request_map.rsMap.end()){
@@ -1019,7 +1021,7 @@ void FixedCaching::printResult(std::string filename, bool verbose){
     }//end for
 
     //print for each time slot first
-    printResultPerSlot(filename, result_all_slot);
+    // printResultPerSlot(filename, result_all_slot);
 
     //log total numbers:
     write_result_title(filename);

@@ -38,7 +38,6 @@ main (int argc, char *argv[])
 
    cmd.AddValue ("slotnum", "number of slot used", slotnum);
 
-   cmd.AddValue ("simu", "do simulation", enable_simulation);
 
    cmd.AddValue ("verbose", "verbose, show the detailed cost", verbose);
 
@@ -55,15 +54,4 @@ main (int argc, char *argv[])
 
    lru.scheduleRequests(beta, reduFactor, verbose, alpha, slotnum);
 
-   if(enable_simulation){
-
-   //length of slot, number of time slot
-   // lru.genTraffic(1, 30);
-   
-   // Simulator::Stop (Seconds (30 * 1));
-
-   // Simulator::Run ();
-
-   // Simulator::Destroy ();
-   }
 }

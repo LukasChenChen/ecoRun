@@ -224,5 +224,18 @@ void printResultPerSlot(std::string filename, ResultAllSlot result_all_slot){
     }
     
 }
+//print request title 
+//result [time slot, id, type, commcost, runcost, switchcost, iscoldstart, total cost]
+void write_request_title(std::string filename){
+    std::ofstream outfile;
+
+    outfile.open(filename, std::ofstream::app);//append mode
+
+
+    outfile <<"timeslot"<< ","<< "id"<< ","<< "type"<< "," <<"commcost"<< ","<<"runcost"<< "," << "switchcost" << ","<< "iscoldstart"<<","<<"totalcost"<<std::endl;
+
+    outfile.close();
+
+}
 
 }//end ns3 namespace

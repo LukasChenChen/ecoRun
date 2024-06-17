@@ -38,10 +38,6 @@ main (int argc, char *argv[])
 
    cmd.AddValue ("slotnum", "number of slot used", slotnum);
 
-   // cmd.AddValue ("alpha", "alpha parameter", alpha);
-
-   cmd.AddValue ("simu", "do simulation", enable_simulation);
-
    cmd.AddValue ("verbose", "verbose, show the detailed cost", verbose);
 
    cmd.Parse (argc, argv);
@@ -57,15 +53,4 @@ main (int argc, char *argv[])
    ma.scheduleRequests(beta, reduFactor, verbose, slotnum);
    
 
-   if(enable_simulation){
-
-   //length of slot, number of time slot
-   ma.genTraffic(1, 30);
-   
-   Simulator::Stop (Seconds (30 * 1));
-
-   Simulator::Run ();
-
-   Simulator::Destroy ();
-   }
 }
