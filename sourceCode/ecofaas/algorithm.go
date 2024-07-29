@@ -377,7 +377,8 @@ func createContainers(requestPtr *Request){
 
     count_G = count_G + 1
 
-
+    requestPtr.Function.init(requestPtr.Ingress) //here the unique by using count_G
+    
 	service, err := createService(requestPtr.Function)
 
 

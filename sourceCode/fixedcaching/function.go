@@ -1,10 +1,10 @@
 package main
 
 var(
-	Nginx = "nginx"
-	ubuntu = "ubuntu"
-	python = "python"
-	debian = "debian:bullseye"
+	Nginx = "nginx:1.26-alpine3.19-slim"
+	ubuntu = "ubuntu:22.04"
+	python = "python:3.8.19-slim-bullseye"
+	debian = "debian:bullseye-slim"
 	container_port  = 3333
 
 	hello_world = Function{

@@ -1,1 +1,1 @@
-docker buildx build --push --platform linux/amd64 -t cocc/ecoserverless-my:v1.2 .
+docker buildx build --push --platform linux/amd64 -t cocc/ecoserverless-my:v1.5 .

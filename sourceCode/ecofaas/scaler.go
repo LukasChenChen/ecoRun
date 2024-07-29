@@ -109,7 +109,7 @@ func postPod(pod Pod) error {
 }
 
 func createService (function Function) (Service, error) {
-	// log.Printf("Start to createService in scaler .......")
+	log.Printf("Start to createService in scaler .......")
 	var err error
 	if function.Name ==""{
 		err = errors.New("createService: empty functionname" )

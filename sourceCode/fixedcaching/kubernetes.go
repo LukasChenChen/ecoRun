@@ -28,7 +28,7 @@ import (
 )
 
 var (
-	apiHost             = "10.154.0.20:6443"
+	apiHost             = "10.164.0.2:6443"
 	bindingsEndpoint    = "/api/v1/namespaces/default/pods/%s/binding/"
 	eventsEndpoint      = "/api/v1/namespaces/default/events"
 	nodesEndpoint       = "/api/v1/nodes"

@@ -226,7 +226,7 @@ func createContainers(requestPtr *Request){
 
     count_G = count_G + 1
 
-    // requestPtr.Function.init(requestPtr.Ingress) // create new request only one case, on the current node
+    requestPtr.Function.init(requestPtr.Ingress) // create new request only one case, on the current node
 
 	service, err := createService(requestPtr.Function)
 
