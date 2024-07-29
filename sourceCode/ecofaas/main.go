@@ -70,7 +70,7 @@ func main() {
 
 	var wg sync.WaitGroup
 
-	if config_G.Testbed == 1{
+	// if config_G.Testbed == 1{
 
 	    log.Printf("Starting custom scheduler...")
 	    http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
@@ -83,15 +83,16 @@ func main() {
 	    wg.Add(1)
 	    go reconcileUnscheduledPods(50, doneChan, &wg)
 	    log.Printf("reconcileUnscheduledPods finish")
-	}
+	// }
 
 	
 	scheduleRequests()
-    printConfig("result.csv")
-	printResult("result.csv")
+    // printConfig("result.csv")
+	// printResult("result.csv")
+	streamResult()
     
 
-    if config_G.Testbed == 1{
+    // if config_G.Testbed == 1{
 	    signalChan := make(chan os.Signal, 1)
 	    signal.Notify(signalChan, syscall.SIGINT, syscall.SIGTERM)
 	    for {
@@ -103,7 +104,7 @@ func main() {
 			    os.Exit(0)
 		    }
 	    }
-    }
+    // }
     
 	file.Close()
 

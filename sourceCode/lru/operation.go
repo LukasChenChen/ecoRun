@@ -767,3 +767,62 @@ func printConfig(filename string){
     csvFile.Close()
     
 }
+
+func streamResult(){
+    log.Printf( "---------------Print Result-------------------")
+
+    initResult()
+
+    title := []string{"ID","funcType","commCost","runCost","instanCost","iscold","singlecost"}
+
+    log.Println(title)
+
+    for i := 0; i < config_G.SlotNum; i++{
+        if i==0 {
+            continue   //ignore first round because all cold start
+        }
+        requests, found := requestsMap_G.get(i)
+
+        if found == false{
+            log.Printf("cannot find time slot %d", i)
+            break
+        }
+
+        for j := 0; j < len(requests); j++{
+
+            m_total_req_num_G += 1
+
+            requestPtr := &(requests[j])
+
+            succFlag, result := calcResult(requestPtr, i)
+            if succFlag == true {
+                log.Println(result)
+            }
+            
+        }
+    
+    }
+
+    finaltitle := []string{"coldnum","servednum","totalnum","coldfreq","commcost","instanco","runcost","avgcost"}
+    
+    log.Println(finaltitle)
+
+    var numbers []string
+
+    numbers = append(numbers, fmt.Sprintf("%.2f",m_cold_req_num_G))
+    numbers = append(numbers, fmt.Sprintf("%.2f", m_served_req_num_G))
+    numbers = append(numbers, fmt.Sprintf("%.2f",m_total_req_num_G))
+    coldstartfreq := float64(m_cold_req_num_G)/float64(m_served_req_num_G)
+    numbers = append(numbers, fmt.Sprintf("%.2f", coldstartfreq))
+    numbers = append(numbers, fmt.Sprintf("%.2f", total_commCost_G/float64(m_served_req_num_G)))
+    numbers = append(numbers, fmt.Sprintf("%.2f",total_instanCost_G/float64(m_served_req_num_G)))
+    // numbers = append(numbers, fmt.Sprintf("%.2f", (total_instanCost_G+total_commCost_G)/float64(m_served_req_num_G)))
+    numbers = append(numbers, fmt.Sprintf("%.2f", total_runCost_G/float64(m_served_req_num_G)))
+
+    numbers = append(numbers, fmt.Sprintf("%.2f", total_avgCost_G/float64(m_served_req_num_G)))
+
+
+    log.Println(numbers)
+
+
+}

@@ -569,8 +569,6 @@ func scheduleRequests(){
 
     log.Printf("All algorithm finished............")
 
-    printConfig("result/fc.csv")
-    printResult("result/fc.csv")
 
 
 }
