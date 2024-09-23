@@ -19,7 +19,7 @@ Everything add to m_afs, the priority will be refreshed, the m_clock and m_funct
 
 namespace ns3 {
     //the lifetime left for function
-   int lifeTimeHist_G = 30;
+   int lifeTimeHist_G = 40;
 
   NS_LOG_COMPONENT_DEFINE ("Hist");
 
