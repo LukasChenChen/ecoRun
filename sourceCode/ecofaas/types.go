@@ -314,6 +314,26 @@ func (fim *FunctionInfoMap) getPower(funcType int)  float64{
 	}
 }
 
+func (fim *FunctionInfoMap) getProcessingDelay(funcType int)  float64{
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.ProcessTime
+	}else{
+       
+	    return 0
+	}
+}
+
+func (fim *FunctionInfoMap) getStartDelay(funcType int)  float64{
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.ColdStartTime
+	}else{
+       
+	    return 0
+	}
+}
+
 
 
 type Topology struct {

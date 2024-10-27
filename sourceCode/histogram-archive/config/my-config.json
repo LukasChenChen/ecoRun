@@ -1,0 +1,15 @@
+{	
+    "TopoName": "./config/selected-topo.csv",
+    "RequestFile": "./config/top4_d1.csv",
+    "SchedulerName": "my-scheduler",
+    "MemCap": 1000,
+    "NodeNum": 10,
+    "Beta": 0.75,
+    "SlotNum": 30,
+    "ReduFactor": 10000,
+    "Token": "local",
+    "CommCostPara": 0.1,
+    "Testbed": 0,
+    "CpuFreq": 3.0,
+    "EnergyPriceFile": "./config/energyprice.csv"
+}

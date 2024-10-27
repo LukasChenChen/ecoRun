@@ -184,6 +184,8 @@ type Function struct {
 	Priority       float64
 	PhyNode        PhyNode
 	LifeTime       float64
+	SwitchingCost  float64
+	Power          float64
 }
 
 //init the function, name is "type-count_G, such as 1-166"
@@ -256,12 +258,87 @@ type Config struct {
 	SlotNum       int      `json:"SlotNum"`  //the time slot to run
 	ReduFactor    float64  `json:"ReduFactor"`  //factor to reduce the request num
 	Token         string   `json:"Token"`  //factor to reduce the request num
-	Alpha         float64  `json:"Alpha"`
 	CommCostPara  float64  `json:"CommCostPara"`
 	Testbed       int      `json:"Testbed"`
-	CpuFreq       float64  `json:"CpuFreq"`
-	
+	EnergyPriceFile string   `json:"EnergyPriceFile"`
  }
+
+ type FunctionInfoMap struct{
+	funcMap map[int]Function
+}
+
+func (fim *FunctionInfoMap) add(funcType int, f Function ) {
+    if fim.funcMap == nil{
+		fim.funcMap = map[int]Function{}
+	}
+
+	fim.funcMap[funcType] = f
+}
+
+func (fim *FunctionInfoMap) get(funcType int)  (f Function, succFlag bool) {
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+		return f_r, true
+	}else{
+       var f_r Function
+	    return f_r, false
+	}
+}
+
+func (fim *FunctionInfoMap) getSize(funcType int)  float64{
+
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.Size
+	}else{
+       
+	    return 0
+	}
+}
+
+func (fim *FunctionInfoMap) getSwitchingCost(funcType int)  float64{
+
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.SwitchingCost
+	}else{
+       
+	    return 0
+	}
+}
+
+func (fim *FunctionInfoMap) getPower(funcType int)  float64{
+
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.Power
+	}else{
+       
+	    return 0
+	}
+}
+
+func (fim *FunctionInfoMap) getProcessingDelay(funcType int)  float64{
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.ProcessTime
+	}else{
+       
+	    return 0
+	}
+}
+
+func (fim *FunctionInfoMap) getStartDelay(funcType int)  float64{
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.ColdStartTime
+	}else{
+       
+	    return 0
+	}
+}
+
+
 
 type Topology struct {
 	Nodes []PhyNode
@@ -392,7 +469,7 @@ func (c *Cache) showPriority() {
 //cache method
 func (c *Cache) sortList() {
     sort.SliceStable(c.FunctionList, func(i, j int) bool {
-		return c.FunctionList[i].Priority < c.FunctionList[j].Priority
+		return c.FunctionList[i].LifeTime < c.FunctionList[j].LifeTime
 	})
 }
 
@@ -520,11 +597,11 @@ func (cm *CacheMap) getLowestPriority(phyNodeID int) float64{
 	if len(c.FunctionList) == 0{
 		return 0
 	}else{
-		return c.FunctionList[0].Priority
+		return c.FunctionList[0].LifeTime
 	}
 }
 
-//delete the function with lowest priority
+//delete the function with lowest priority/lifetime
 func (cm *CacheMap) deleteLowFunction(phyNodeID int) (Function, bool) {
 	c := cm.Caches[phyNodeID]
 
@@ -825,4 +902,50 @@ func (rm *RequestsMap) get(timeSlot int) ([]Request, bool) {
 		return r,false
 	}
 
+}
+
+func (rm *RequestsMap) assign(timeSlot int, requests []Request)  bool {
+
+	_, ok := rm.Map[timeSlot]
+
+	if ok {
+		var rs Requests 
+		rs.Requests = requests
+		rm.Map[timeSlot] = rs
+		return true
+	}else{
+		rm.Map = make(map[int]Requests)
+
+		var rs Requests 
+		rs.Requests = requests
+		rm.Map[timeSlot] = rs
+		return false
+	}
+
+
+}
+
+type EnergyPrice struct {
+	Price_v []float64
+}
+
+func (p *EnergyPrice) add(price float64){
+    v := p.Price_v
+	v = append(v, price)
+	p.Price_v = v
+	return
+}
+
+func (p *EnergyPrice) get(index int) float64{
+    //go index start at 0
+    if len(p.Price_v) > index - 1{
+      return p.Price_v[index]
+	}
+	return 0
+}
+
+func (p *EnergyPrice) size() int{
+    //go index start at 0
+   
+	return len(p.Price_v)
 }

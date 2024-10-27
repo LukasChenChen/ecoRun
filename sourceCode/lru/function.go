@@ -38,8 +38,8 @@ var(
         Port:           container_port,
 		Size:           55,
 		Type:           1,
-		// ColdStartTime:  5.32,
-		// ProcessTime:    0.055,
+		ColdStartTime:  5.32,
+		ProcessTime:    0.055,
 		Clock:          0,
 		lastUseTime:    0,
 		SwitchingCost:  3200,
@@ -53,8 +53,8 @@ var(
         Port:           container_port,
 		Size:           158,
 		Type:           2,
-		// ColdStartTime:  5.33,
-		// ProcessTime:    0.063,
+		ColdStartTime:  5.33,
+		ProcessTime:    0.063,
 		Clock:          0,
 		lastUseTime:    0,
 		SwitchingCost:  3600,
@@ -68,8 +68,8 @@ var(
         Port:           container_port,
 		Size:           332,
 		Type:           3,
-		// ColdStartTime:  5.34,   //[1.7,4.5]
-		// ProcessTime:    0.202,  //[2,6.5]
+		ColdStartTime:  5.34,   //[1.7,4.5]
+		ProcessTime:    0.202,  //[2,6.5]
 		Clock:          0,
 		lastUseTime:    0,
 		SwitchingCost:  3200,
@@ -83,8 +83,8 @@ var(
         Port:           container_port,
 		Size:           92,
 		Type:           4,
-		// ColdStartTime:  4.89,   //[1.7,4.5]
-		// ProcessTime:    2.08,  //[2,6.5]
+		ColdStartTime:  4.89,   //[1.7,4.5]
+		ProcessTime:    2.08,  //[2,6.5]
 		Clock:          0,
 		lastUseTime:    0,
 		SwitchingCost:  3000,

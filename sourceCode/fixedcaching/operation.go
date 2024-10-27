@@ -609,6 +609,18 @@ func getRunCost(timeSlot int, funcType int) float64{
 
 }
 
+func getProcessingLatency(funcType int) float64{
+
+    return functionInfoMap_G.getProcessingDelay(funcType)
+
+}
+
+func getStartDelay(funcType int) float64{
+
+    return functionInfoMap_G.getStartDelay(funcType)
+
+}
+
 
 //calculate result for each request
 func calcResult(requestPtr *Request, timeSlot int)(bool, []string){
@@ -676,6 +688,61 @@ func calcResult(requestPtr *Request, timeSlot int)(bool, []string){
 
 }
 
+//calculate result for each request
+func calcLatency(requestPtr *Request, timeSlot int)(bool, []string){
+    var result []string
+
+    singleLatency := float64(0)
+   
+    processingLatency    := float64(0)
+
+    commLatency   := float64(0)
+    
+    if requestPtr.Served == false{
+        return false, result
+    }else{
+        m_served_req_num_G += 1
+    }
+    
+    result = append(result, fmt.Sprintf("%.2f", float64(requestPtr.ID)))
+    
+    result = append(result, fmt.Sprintf("%.2f", float64(requestPtr.Function.Type)))
+
+    dist := distance(requestPtr.Ingress, requestPtr.DeployNode, "K")
+
+    commLatency = dist/lightspeed_G   ////millisecond
+
+    singleLatency += commLatency
+
+    result = append(result, fmt.Sprintf("%.5f", commLatency))
+
+    processingLatency = getProcessingLatency(requestPtr.Function.Type)//ms
+
+    singleLatency += processingLatency
+
+    result = append(result, fmt.Sprintf("%.2f", processingLatency))
+
+    if requestPtr.IsColdStart == true {
+
+        startLatency := getStartDelay(requestPtr.Function.Type)/6 //per million in USD
+
+        singleLatency += startLatency
+        
+        result = append(result, fmt.Sprintf("%.2f", startLatency))
+
+        result = append(result, fmt.Sprintf("%.2f", 1.0))
+
+    }else{
+        result = append(result, fmt.Sprintf("%.2f", 0.0))
+        result = append(result, fmt.Sprintf("%.2f", 0.0))
+    }
+    
+    result = append(result, fmt.Sprintf("%.2f", singleLatency))
+
+    return true, result
+
+}
+
 
 func printResult(filename string){
     
@@ -729,6 +796,39 @@ func printResult(filename string){
         }
     
     }
+
+     //calculate latency
+     seondTitle := []string{"ID","funcType","commDelay","ProcessingDelay","startDelay","iscold","singleLatency"}
+     csvwriter.Write(seondTitle)
+     csvwriter.Flush()
+ 
+     for i := 0; i < config_G.SlotNum; i++{
+         if i==0 {
+             continue   //ignore first round because all cold start
+         }
+         requests, found := requestsMap_G.get(i)
+ 
+         if found == false{
+             log.Printf("cannot find time slot %d", i)
+             break
+         }
+ 
+         for j := 0; j < len(requests); j++{
+ 
+             m_total_req_num_G += 1
+ 
+             requestPtr := &(requests[j])
+ 
+             succFlag, latency := calcLatency(requestPtr, i)
+             if succFlag == true {
+                 // log.Printf("about to write in file")
+                 csvwriter.Write(latency)
+                 csvwriter.Flush()
+             }
+             
+         }
+     
+     }
 
     finaltitle := []string{"coldnum","servednum","totalnum","coldfreq","commcost","instancost","latencycost","runcost","avgcost"}
     csvwriter.Write(finaltitle)

@@ -35,6 +35,10 @@ var requestCount_G int
 
 var requestsMap_G RequestsMap
 
+var functionInfoMap_G FunctionInfoMap
+
+var price_v_G EnergyPrice
+
 // log.SetLevel(log.DebugLevel)
 //add deploynode to request
 
@@ -123,7 +127,7 @@ func  deployToNeighbour(ds DistSlice, requestPtr *Request) (bool){
 
     //ignore the first element, it is the current node
     for j := 1; j < len(ds.Slice); j= j+1{
-        if (ds.Slice[j].distance * config_G.LatencyPara < requestPtr.Function.ColdStartTime){
+        if (ds.Slice[j].distance * config_G.CommCostPara*r_traffic_G < requestPtr.Function.SwitchingCost){ //TODO: needs modify here to every algorithm
             f, i := cacheMap_G.getIdleFunction(ds.Slice[j].PhyNodeID, requestPtr.Function.Type)
          
             if (i == -1){
@@ -250,19 +254,19 @@ func deployRequest(requestPtr *Request){
 
 }
 
-func getCPU(nodeID int) float64{
-    p := topo_G.get(nodeID)
-    if p.ID == -1 {
-        log.Printf( "cannot find the node ....", nodeID)
-        return -1
-    }else{
-        if p.cpuFreq == 0{
-            log.Printf( "node %d cpuFreq is 0", nodeID)
-        }
-        return p.cpuFreq
-    }
+// func getCPU(nodeID int) float64{
+//     p := topo_G.get(nodeID)
+//     if p.ID == -1 {
+//         log.Printf( "cannot find the node ....", nodeID)
+//         return -1
+//     }else{
+//         if p.cpuFreq == 0{
+//             log.Printf( "node %d cpuFreq is 0", nodeID)
+//         }
+//         return p.cpuFreq
+//     }
 
-}
+// }
 
 func getContainerSize(funcType int) float64{
 
@@ -284,18 +288,19 @@ func getContainerSize(funcType int) float64{
     return 0
 }
 
-func getInstanCost(nodeID int, funcType int) float64{
-    cpuFreq := getCPU(nodeID)
-    size := getContainerSize(funcType)
-    instanCost := float64(size/cpuFreq)
+func getInstanCost(funcType int) float64{
 
-    if cpuFreq == 0 {
-        log.Printf( "cpuFreq is 0....")
+    cost := functionInfoMap_G.getSwitchingCost(funcType)
+   
+
+    if cost == 0 {
+        log.Printf( "cant find switching cost for functype: %d", funcType)
         return 0
     }
     
-    return instanCost
+    return cost
 }
+
 
 //deploy request of one time interval
 func deployRequests(requests []Request){

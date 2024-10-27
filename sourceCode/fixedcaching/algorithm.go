@@ -39,6 +39,8 @@ var functionInfoMap_G FunctionInfoMap
 
 var price_v_G EnergyPrice
 
+var lightspeed_G float64
+
 // log.SetLevel(log.DebugLevel)
 //add deploynode to request
 
@@ -51,6 +53,7 @@ func initGlobal(){
     requestsMap_G.init()
     clock_G = 1
     requestCount_G = 0
+    lightspeed_G = 205400 //km/s
 }
 
 //assign a request to the current phynode with cached container

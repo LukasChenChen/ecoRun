@@ -178,8 +178,8 @@ type Function struct {
 	Port           int
 	Size           float64
 	Type           int      //the type of the container, from 1-20 in our case
-	// ColdStartTime  float64
-	// ProcessTime    float64 
+	ColdStartTime  float64
+	ProcessTime    float64 
 	Clock          float64
 	Priority       float64
 	PhyNode        PhyNode
@@ -309,6 +309,26 @@ func (fim *FunctionInfoMap) getPower(funcType int)  float64{
 	f_r, ok := fim.funcMap[funcType]
 	if ok {
 	    return f_r.Power
+	}else{
+       
+	    return 0
+	}
+}
+
+func (fim *FunctionInfoMap) getProcessingDelay(funcType int)  float64{
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.ProcessTime
+	}else{
+       
+	    return 0
+	}
+}
+
+func (fim *FunctionInfoMap) getStartDelay(funcType int)  float64{
+	f_r, ok := fim.funcMap[funcType]
+	if ok {
+	    return f_r.ColdStartTime
 	}else{
        
 	    return 0
