@@ -27,5 +27,6 @@ fig = px.scatter_mapbox(df, lat="latdec", lon="londec",
                         color_discrete_sequence=["black"], zoom=3, height=300, width=500)
 fig.update_layout(mapbox_style="open-street-map")
 fig.update_layout(margin={"r":0,"t":0,"l":0,"b":0})
+fig.update_geos(resolution=50)
 fig.show()
 
